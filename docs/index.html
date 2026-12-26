@@ -809,7 +809,7 @@
             </div>
           </div>
           <div class="callout-note">
-            <strong>OBD Coding &amp; Compatibility Check Note:</strong> The free Compatibility Check inside the app is <strong>purely indicative</strong> — it only checks whether the relevant OBD coding flags are currently enabled on your headunit. Depending on vehicle and firmware version, some cars require all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) set to <code>aktiv</code>, while on other cars enabling <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) alone is sufficient. This can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
+            <strong>OBD Coding &amp; Compatibility Check Note:</strong> The free Compatibility Check inside the app is <strong>purely indicative</strong> — it only checks whether the relevant OBD coding flags are currently enabled on your headunit. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> for Custom Apps to work — depending on vehicle and firmware version, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) set to <code>aktiv</code>. This can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
           </div>
         </div>
       </section>
@@ -876,7 +876,7 @@
           <div class="faq-list">
             <details class="faq-item">
               <summary>What does the free Compatibility Check actually test?</summary>
-              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. Its result is purely indicative — it only reports whether the OBD coding flags are currently enabled. Some cars require all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>), while others work with <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) alone.</p>
+              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. Its result is purely indicative — it only reports whether the OBD coding flags are currently enabled. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> to work — depending on your vehicle and firmware, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>).</p>
             </details>
             <details class="faq-item">
               <summary>Which headunits and USB sticks are supported?</summary>
