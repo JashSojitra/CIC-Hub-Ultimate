@@ -339,7 +339,7 @@
               <div class="surface-row">
                 <div class="item-info">
                   <div class="item-title">Free Compatibility Check (Informational)</div>
-                  <div class="item-desc">Read-only USB test (zero Flash writes). Purely indicative — it only checks whether the OBD coding flags are currently active. Some cars work without any of them enabled, some only need <strong>TERMINAL_UI</strong> (HMI Terminal), and others require all 4 (<strong>A4A_REMOTE_APPS</strong>, <strong>REMOTE_HMI</strong>, <strong>A4A</strong>, <strong>TERMINAL_UI</strong>).</div>
+                  <div class="item-desc">Read-only USB test (zero Flash writes). Purely indicative — it only checks whether the OBD coding flags are currently active. At a minimum, <strong>TERMINAL_UI</strong> (HMI Terminal) must be coded to <strong>aktiv</strong> to work — depending on your car, you need at least <strong>TERMINAL_UI</strong> or all 4 (<strong>A4A_REMOTE_APPS</strong>, <strong>REMOTE_HMI</strong>, <strong>A4A</strong>, <strong>TERMINAL_UI</strong>).</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnWelcomeCompatCheck">Prepare Test USB</button>
               </div>
@@ -436,7 +436,7 @@
             </div>
 
             <ol class="clean-steps">
-              <li>Check OBD coding if needed (see <strong>How To</strong> — some cars work without any flags enabled, some need only <strong>TERMINAL_UI</strong>, and others require all 4: <strong>A4A_REMOTE_APPS</strong>, <strong>REMOTE_HMI</strong>, <strong>A4A</strong>, <strong>TERMINAL_UI</strong>). You can optionally run the indicative <strong>Compatibility Check</strong> below first.</li>
+              <li>Check OBD coding (see <strong>How To</strong> — at a minimum <strong>TERMINAL_UI</strong> must be coded to <strong>aktiv</strong> to work; depending on your car, you need at least <strong>TERMINAL_UI</strong> or all 4: <strong>A4A_REMOTE_APPS</strong>, <strong>REMOTE_HMI</strong>, <strong>A4A</strong>, <strong>TERMINAL_UI</strong>). You can optionally run the indicative <strong>Compatibility Check</strong> below first.</li>
               <li>Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Install to USB</strong>.</li>
               <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit finishes booting, then insert the USB stick into the glovebox port.</li>
               <li>Wait until CIC finishes installing and reboots automatically. Never turn off the vehicle during installation.</li>
@@ -450,7 +450,7 @@
                 <div class="surface-row">
                   <div class="item-info">
                     <div class="item-title" id="compatFlashTitle">CIC Compatibility Check (Informational)</div>
-                    <div class="item-desc" id="compatFlashDesc">Read-only USB test — purely indicative, checks only whether the OBD coding flags are currently active (some cars work without any enabled, some only need <strong>TERMINAL_UI</strong>, others need all 4).</div>
+                    <div class="item-desc" id="compatFlashDesc">Read-only USB test — purely indicative, checks only whether the OBD coding flags are currently active (at a minimum <strong>TERMINAL_UI</strong> must be coded to work, or all 4 depending on the car).</div>
                   </div>
                   <button class="btn btn-ghost btn-sm" id="btnFlashCompatCheck">Prepare Test USB</button>
                 </div>
@@ -594,7 +594,7 @@
                   <span class="step-num">01</span>
                   <h2>Prerequisites: OBD Coding &amp; Free Compatibility Check</h2>
                 </div>
-                <p>If needed, check the following parameters inside the <strong>HU_CIC</strong> module using your OBD coding tool: <strong>A4A_REMOTE_APPS</strong>, <strong>REMOTE_HMI</strong>, <strong>A4A</strong>, and <strong>TERMINAL_UI</strong> (set to <strong>aktiv</strong>). Depending on your vehicle and firmware version, <strong>some cars work without any of these parameters enabled, some only need TERMINAL_UI (HMI Terminal), and others require all 4 set to aktiv</strong>.</p>
+                <p>Check the following parameters inside the <strong>HU_CIC</strong> module using your OBD coding tool: <strong>A4A_REMOTE_APPS</strong>, <strong>REMOTE_HMI</strong>, <strong>A4A</strong>, and <strong>TERMINAL_UI</strong> (set to <strong>aktiv</strong>). Depending on your vehicle and firmware version, <strong>at a minimum TERMINAL_UI (HMI Terminal) must be coded to aktiv to work — you need at least TERMINAL_UI or all 4 parameters set to aktiv</strong>.</p>
                 <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. You can run the optional read-only <strong>Compatibility Check</strong> below — note that its output is <strong>purely indicative/subjective</strong>: it only reports whether those OBD flags are currently active or not (inactive flags do not mean your unit is incompatible):</p>
                 <div style="margin-top:6px;">
                   <button type="button" class="btn btn-ghost btn-sm" id="btnHelpCompatCheck">Run Free Compatibility Check (USB)</button>
