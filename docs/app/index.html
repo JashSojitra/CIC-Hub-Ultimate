@@ -280,7 +280,7 @@
           <span class="usb-pill-text" id="sidebarUsbText">No USB</span>
         </button>
 
-        <a class="web-site-link hidden" id="sidebarBackSite" href="../">&larr; CIC Hub Site &amp; Windows App</a>
+        <a class="web-site-link hidden" id="sidebarBackSite" href="../">&larr; CIC Hub Site</a>
       </div>
     </aside>
 
@@ -583,12 +583,12 @@
               <button class="btn btn-ghost" id="btnCleanUsb" disabled>Clean Files Only</button>
             </div>
 
-            <details class="surface web-fat32-guide hidden" id="webFat32Guide">
+            <details class="surface web-fat32-guide hidden" id="webFat32Guide" open>
               <summary>How to format your USB stick as FAT32 (MBR)</summary>
               <div class="web-fat32-body">
-                <p>Web browsers cannot format drives directly. Use a 4–32 GB USB stick formatted as <strong>FAT32</strong> with an <strong>MBR</strong> partition table:</p>
+                <p>A browser cannot format a stick, so do it yourself once, before the first use. Formatting deletes everything on the stick. Use a stick of 4–32 GB, <strong>FAT32</strong> with an <strong>MBR</strong> partition table:</p>
                 <ul class="clean-steps">
-                  <li><strong>Windows:</strong> Right-click the USB drive in Explorer &rarr; <strong>Format &rarr; FAT32</strong> (or use <strong>Rufus</strong> with Partition scheme: <strong>MBR</strong>, File system: <strong>FAT32</strong>). You can also use the <a class="inline-link" href="../">CIC Hub Windows App</a> for 1-click formatting.</li>
+                  <li><strong>Windows:</strong> Right-click the USB drive in Explorer &rarr; <strong>Format &rarr; FAT32</strong> (or use <strong>Rufus</strong> with Partition scheme: <strong>MBR</strong>, File system: <strong>FAT32</strong>).</li>
                   <li><strong>macOS:</strong> Open <strong>Disk Utility</strong> &rarr; View &rarr; Show All Devices &rarr; select the USB device &rarr; <strong>Erase</strong> &rarr; Format: <strong>MS-DOS (FAT)</strong>, Scheme: <strong>Master Boot Record</strong>.</li>
                   <li><strong>Linux:</strong> Create an MBR partition table (<code>msdos</code>) and format with <code>mkfs.vfat -F 32</code>.</li>
                 </ul>
@@ -611,8 +611,8 @@
                   <span class="step-num">01</span>
                   <h2>Prerequisites: OBD Coding &amp; Free Compatibility Check</h2>
                 </div>
-                <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Restart the CIC afterwards. If the menu still does not appear and your CIC also has <strong>A4A</strong>, set that one too. <strong>TERMINAL_UI</strong> and <strong>A4A_REMOTE_APPS</strong> are not needed, and many 2009 and 2010 CICs do not have them.</p>
-                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. You can run the optional read-only <strong>Compatibility Check</strong> below. It reads the codings, but it cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in <strong>0846A</strong>, <strong>0920E</strong> or <strong>0947B</strong>, Custom Apps does not work on it yet, so please wait before you buy.</p>
+                <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Many cars need it, or the apps will not show in the menu. Restart the CIC afterwards. You can ignore <strong>TERMINAL_UI</strong> and <strong>A4A</strong>.</p>
+                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. Before you buy, run the free <strong>Compatibility Check</strong> below: it shows if REMOTE_HMI is already coded. If the last part of HMI Build in its report starts with <strong>08</strong> or <strong>09</strong> (for example 0846A, 0920E, 0947B), Custom Apps may not work yet, even with the coding. We are working on it, so please wait before you buy.</p>
                 <div style="margin-top:6px;">
                   <button type="button" class="btn btn-ghost btn-sm" id="btnHelpCompatCheck">Run Free Compatibility Check (USB)</button>
                 </div>
@@ -891,10 +891,10 @@
   <script src="./web-crypto.js?v=56e0e480"></script>
   <script src="./web-auth-service.js?v=d2959e88"></script>
   <script src="./web-usb-service.js?v=b5330ad3"></script>
-  <script src="./web-bridge.js?v=a0ee85fb"></script>
+  <script src="./web-bridge.js?v=7440e90d"></script>
   <script src="./legal-content.js?v=c1161bf7"></script>
   <script src="./store.js?v=00b556ca"></script>
   <script src="./issues.js?v=e29ac4c4"></script>
-  <script src="./app.js?v=96b31f7c"></script>
+  <script src="./app.js?v=89e2b2e3"></script>
 </body>
 </html>
