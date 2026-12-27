@@ -814,7 +814,7 @@
             </div>
           </div>
           <div class="callout-note">
-            <strong>OBD Coding &amp; Compatibility Check Note:</strong> The free Compatibility Check inside the app is <strong>purely indicative</strong> — it only checks whether the relevant OBD coding flags are currently enabled on your headunit. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> for Custom Apps to work — depending on vehicle and firmware version, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) set to <code>aktiv</code>. This can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
+            <strong>OBD Coding &amp; Compatibility Check Note:</strong> The free Compatibility Check inside the app is <strong>purely indicative</strong> — it only checks whether the relevant OBD coding flags are currently enabled on your headunit. Custom Apps need <code class="obd-param">REMOTE_HMI</code> coded to <code>aktiv</code>. <code class="obd-param">A4A</code>, <code class="obd-param">A4A_REMOTE_APPS</code> and <code class="obd-param">TERMINAL_UI</code> are not needed, and many 2009 and 2010 headunits do not have the last two. This can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
           </div>
         </div>
       </section>
@@ -881,7 +881,7 @@
           <div class="faq-list">
             <details class="faq-item">
               <summary>What does the free Compatibility Check actually test?</summary>
-              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. Its result is purely indicative — it only reports whether the OBD coding flags are currently enabled. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> to work — depending on your vehicle and firmware, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>).</p>
+              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. Its result is purely indicative — it only reports whether the OBD coding flags are currently enabled. Custom Apps need <code class="obd-param">REMOTE_HMI</code> coded to <code>aktiv</code>. <code class="obd-param">A4A</code>, <code class="obd-param">A4A_REMOTE_APPS</code> and <code class="obd-param">TERMINAL_UI</code> are not needed, and many 2009 and 2010 headunits do not have the last two.</p>
             </details>
             <details class="faq-item">
               <summary>Which headunits and USB sticks are supported?</summary>
@@ -897,7 +897,7 @@
             </details>
             <details class="faq-item">
               <summary>Does it work on macOS or Linux? Do I need an OBD cable?</summary>
-              <p><strong>Yes!</strong> The <strong>CIC Hub Web App</strong> (<a class="legal-link" href="./app/">Open Web App</a>) works directly in your browser on <strong>Windows, macOS, Linux, and mobile</strong> — write directly to a FAT32 (MBR) USB stick in Chrome/Edge/Brave desktop or download a ready-to-copy ZIP on any browser. The optional Windows desktop app adds built-in 1-click FAT32 formatting. To enable the OBD coding flags (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) if they are not already active on your headunit, you will need your own OBD adapter/coding tool.</p>
+              <p><strong>Yes!</strong> The <strong>CIC Hub Web App</strong> (<a class="legal-link" href="./app/">Open Web App</a>) works directly in your browser on <strong>Windows, macOS, Linux, and mobile</strong> — write directly to a FAT32 (MBR) USB stick in Chrome/Edge/Brave desktop or download a ready-to-copy ZIP on any browser. The optional Windows desktop app adds built-in 1-click FAT32 formatting. To code <code class="obd-param">REMOTE_HMI</code> to <code>aktiv</code> if it is not already active on your headunit, you will need your own OBD adapter/coding tool.</p>
             </details>
             <details class="faq-item">
               <summary>Windows shows &ldquo;Windows protected your PC&rdquo; — is it safe?</summary>
