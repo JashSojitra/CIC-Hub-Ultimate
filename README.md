@@ -49,8 +49,11 @@ Windows desktop utility & USB installer for classic **CIC** infotainment systems
 1. Download the latest **CIC Hub** Windows release from [**Releases**](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
 2. Create an account, confirm your email, and enter your 17-character VIN carefully.
 3. Review the **How To** section inside the app (OBD coding prerequisites & FAT32 MBR USB guide).
-4. *(Optional)* Run the free read-only **Compatibility Check** USB test inside the app.
-   - *Note:* The Compatibility Check is purely indicative — it only reports whether the OBD coding flags are currently enabled. At a minimum, `TERMINAL_UI` (HMI Terminal) must be coded to `aktiv` to work — depending on your vehicle/firmware, you need at least `TERMINAL_UI` or all 4 flags (`A4A_REMOTE_APPS`, `REMOTE_HMI`, `A4A`, `TERMINAL_UI`).
+4. **Before you buy:**
+   - Run the free read-only **Compatibility Check** USB test inside the app. It shows if `REMOTE_HMI` is already coded.
+   - If `REMOTE_HMI` is not `aktiv`, code it before you buy. Many cars need it, or the apps will not show in the menu. You can ignore `TERMINAL_UI` and `A4A`.
+   - Older CIC software: if the last part of HMI Build in the report starts with 08 or 09 (for example `0846A`, `0920E`, `0947B`), Custom Apps may not work yet, even with the coding. We are working on it, so please wait before you buy.
+   - If you buy without coding `REMOTE_HMI` and the apps do not show in the menu, we do not give a refund.
 5. Unlock your license via **Polar.sh** and make the Flash stick. Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
 6. Make the apps stick in the App Store. In the car choose **Custom Apps > Manage Apps > Install all**, then restart the CIC.
 

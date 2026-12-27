@@ -794,7 +794,7 @@
             </div>
             <div class="step-card">
               <span class="step-badge">STEP 02</span>
-              <h3>Check OBD Coding &amp; Optional Test USB</h3>
+              <h3>Run the Free Check &amp; Code REMOTE_HMI</h3>
               <p>Inside the app you have full <strong>How To</strong> instructions and a free, read-only <strong>Compatibility Check</strong> USB test before you buy.</p>
             </div>
             <div class="step-card">
@@ -808,8 +808,14 @@
               <p>Make the apps stick in the <strong>App Store</strong>. In the car choose <strong>Custom Apps &rarr; Manage Apps &rarr; Install all</strong>, then restart the CIC. Want to go back to stock? Use the <strong>Uninstall Custom Apps</strong> USB tool.</p>
             </div>
           </div>
-          <div class="callout-note">
-            <strong>OBD Coding &amp; Compatibility Check Note:</strong> The free Compatibility Check inside the app is <strong>purely indicative</strong> — it only checks whether the relevant OBD coding flags are currently enabled on your headunit. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> for Custom Apps to work — depending on vehicle and firmware version, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) set to <code>aktiv</code>. This can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
+          <div class="callout-note" id="before-you-buy">
+            <strong style="font-size:15px;color:var(--text-primary);">Before You Buy</strong>
+            <ol style="margin:8px 0;padding-left:20px;">
+              <li><strong>Run the free Compatibility Check first.</strong> It shows if <code class="obd-param">REMOTE_HMI</code> is already coded.</li>
+              <li><strong>If <code class="obd-param">REMOTE_HMI</code> is not <code>aktiv</code>, code it before you buy.</strong> Many cars need it, or the apps will not show in the menu. You can ignore <code class="obd-param">TERMINAL_UI</code> and <code class="obd-param">A4A</code>. Common tools such as BimmerCode, Carly or NCS Expert can do it.</li>
+              <li><strong>Older CIC software:</strong> if the last part of HMI Build in the report starts with <code>08</code> or <code>09</code> (for example <code>0846A</code>, <code>0920E</code>, <code>0947B</code>), Custom Apps may not work yet, even with the coding. We are working on it, so please wait before you buy.</li>
+            </ol>
+            If you buy without coding <code class="obd-param">REMOTE_HMI</code> and the apps do not show in the menu, we do not give a refund. See our <a class="legal-link" href="./legal.html#refunds">Refund Policy</a>.
           </div>
         </div>
       </section>
@@ -876,7 +882,7 @@
           <div class="faq-list">
             <details class="faq-item">
               <summary>What does the free Compatibility Check actually test?</summary>
-              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. Its result is purely indicative — it only reports whether the OBD coding flags are currently enabled. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> to work — depending on your vehicle and firmware, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>).</p>
+              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. It shows if <code class="obd-param">REMOTE_HMI</code> is already coded and which HMI Build your CIC has. It only reads this information, it does not promise that everything works. See <a class="legal-link" href="#before-you-buy">Before You Buy</a>.</p>
             </details>
             <details class="faq-item">
               <summary>Which headunits and USB sticks are supported?</summary>
@@ -892,7 +898,7 @@
             </details>
             <details class="faq-item">
               <summary>Does it work on macOS? Do I need an OBD cable?</summary>
-              <p>The CIC Hub desktop app runs on <strong>Windows 10 / 11 (64-bit)</strong> only (macOS is not supported). To enable the OBD coding flags (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) if they are not already active on your headunit, you will need your own OBD adapter/coding tool (such as BimmerCode, Carly, NCS Expert, or ProTool).</p>
+              <p>The CIC Hub desktop app runs on <strong>Windows 10 / 11 (64-bit)</strong> only (macOS is not supported). To set <code class="obd-param">REMOTE_HMI</code> to <code>aktiv</code>, if it is not active on your headunit yet, you will need your own OBD adapter/coding tool (such as BimmerCode, Carly, NCS Expert, or ProTool).</p>
             </details>
             <details class="faq-item">
               <summary>Windows shows &ldquo;Windows protected your PC&rdquo; — is it safe?</summary>
