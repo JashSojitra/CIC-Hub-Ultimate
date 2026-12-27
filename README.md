@@ -37,9 +37,9 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 
 ## Pricing & Licensing
 
-- **One-Time Lifetime License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €85, 10 for €160, 15 for €250, + tax.
-- **xDrive Switch: €6 + tax** for each car that has Custom Apps.
-- Ongoing updates & fixes to included apps — **free forever**.
+- **Custom Apps License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €85, 10 for €160, 15 for €250, + tax.
+- One payment, nothing renews by itself. Includes 1 year of store access from the payment: all apps and updates. Installed apps keep working after that.
+- **xDrive Switch: €6 + tax** for each car that has Custom Apps, no end date.
 - Payments, VAT/sales tax, and invoices are handled securely by **Polar.sh** (Merchant of Record).
 - One account holds several cars. A license stays on the 17-character VIN for which you activate it.
 
@@ -52,15 +52,15 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 3. Review the **How To** section inside the app (OBD coding prerequisites & FAT32 MBR USB guide).
 4. **Before you buy:**
    - Run the free read-only **Compatibility Check** USB test inside the app. It shows if `REMOTE_HMI` is already coded.
-   - If `REMOTE_HMI` is not `aktiv`, code it before you buy. Many cars need it, or the apps will not show in the menu. You can ignore `TERMINAL_UI` and `A4A`.
-   - Older CIC software: if the last part of HMI Build in the report starts with 08 or 09 (for example `0846A`, `0920E`, `0947B`), Custom Apps may not work yet, even with the coding. We are working on it, so please wait before you buy.
+   - If `REMOTE_HMI` is not `aktiv`, code it before you buy. Many cars need it, or the apps will not show in the menu. Usually this one is enough. If the menu still does not show, set the other three that the Compatibility Check reads too, if your CIC has them.
+   - Older CIC software: look at the last part of HMI Build in the report. If it starts with 08 and your CIC has no `REMOTE_HMI` in its coding, Custom Apps does not work. If it has `REMOTE_HMI`, set it to `aktiv` first: the apps may work, but this is not confirmed yet. If it starts with 09 (for example `0920E`, `0947B`), it may not work yet, even with the coding. We are working on it, so please wait before you buy.
    - If you buy without coding `REMOTE_HMI` and the apps do not show in the menu, we do not give a refund.
 5. Buy a license via **Polar.sh**, activate it on your car and make the Flash stick. Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
 6. Make the apps stick in the App Store. In the car choose **Custom Apps > Manage Apps > Install all**, then restart the CIC.
 
-Already have Custom Apps? Open CIC Hub, make the Flash stick and the apps stick again. The update is free with your license.
+Already have Custom Apps? Open CIC Hub, make the Flash stick and the apps stick again. The update is included in your license.
 
-Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
+Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. Your license has no end date. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
 
 ---
 

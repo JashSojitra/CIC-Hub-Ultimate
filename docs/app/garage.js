@@ -15,6 +15,10 @@ const garage = {
 const XDRIVE_RISK =
   'I read the warning and the supported models on the xDrive Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving. I accept that it may not work on my car, and I use it at my own risk.';
 
+// Told and accepted on its own, next to the Terms: what may not work, and that the coding is the buyer's part
+const APPS_RISK =
+  'I know that the apps are in <strong>BETA</strong> and that on some cars they work only in part or not at all. I know that my CIC may need coding, in general at least <code>REMOTE_HMI</code>, that I do this myself, and that some older CIC software does not work (see How To).';
+
 // The pages of a car. true = only when the car has Custom Apps.
 const CAR_VIEWS = { store: false, xdrive: false, flash: true, usb: true, issues: true };
 
@@ -44,6 +48,11 @@ function vinEnd(car) {
 /** The server says the same, here it only decides what is shown. */
 function canDownload(car) {
   return Boolean(car && car.customApps && !car.disabled && (car.id === 'first' || !myGarage().stopped));
+}
+
+/** Custom Apps is on the car and its year of store access is not over. */
+function hasAccess(car) {
+  return Boolean(car && car.customApps && !car.expired);
 }
 
 /** For the title of what is written: a stick made for one car does not work in another one. */
@@ -86,28 +95,31 @@ function renderGarageShell() {
     if (el !== $('navStore')) el.classList.toggle('hidden', !active);
   });
   $('sidebarUsbBtn').classList.toggle('hidden', !active);
-  $('storeLocked').classList.toggle('hidden', !car || active);
-  if (car && !active) {
+  $('storeLocked').classList.toggle('hidden', !car || (active && !car.expired));
+  if (car && (!active || car.expired)) {
     const [title, text] = car.disabled
       ? ['This car is disabled', `Its apps cannot be downloaded. Write to ${getSupportEmail()}.`]
-      : car.customApps
+      : car.customApps && !active
         ? ['Downloads are stopped', `A payment of this account was returned. Write to ${getSupportEmail()}.`]
-        : ['This car has no Custom Apps yet', 'You can look at every app. To download them, this car needs a Custom Apps license.'];
+        : car.customApps
+          ? [`Store access ended on ${fmtDay(car.until)}`, 'The apps in this car keep working. You can still put them back or uninstall them. New apps and updates open again with one more year.']
+          : ['This car has no Custom Apps yet', 'You can look at every app. To download them, this car needs a Custom Apps license.'];
     $('storeLockedTitle').textContent = title;
     $('storeLockedText').textContent = text;
   }
   $('storeAddLinks').classList.toggle('hidden', !active);
-  $('btnStoreActivate').classList.toggle('hidden', Boolean(car && (car.customApps || car.disabled || g.stopped)));
-  if (car) $('btnStoreActivate').textContent = licenseLabel('apps');
+  $('btnStoreActivate').classList.toggle('hidden', Boolean(car && (hasAccess(car) || car.disabled || g.stopped)));
+  if (car) $('btnStoreActivate').textContent = licenseLabel('apps', car);
 
   $('sidebarEmail').textContent = state.auth.fullName
     ? `${state.auth.fullName} · ${state.auth.email || ''}`
     : state.auth.email || 'Account';
   $('sidebarVin').textContent = g.cars.length === 1 ? '1 car' : `${g.cars.length} cars`;
 
-  const activeCars = g.cars.filter((c) => c.customApps).length;
+  const activeCars = g.cars.filter(hasAccess).length;
+  const ended = g.cars.filter((c) => c.expired && !c.disabled).length;
   $('garageWelcomeText').textContent = g.cars.length
-    ? `${g.cars.length} ${g.cars.length === 1 ? 'car' : 'cars'} in your garage, ${activeCars} with Custom Apps.`
+    ? `${g.cars.length} ${g.cars.length === 1 ? 'car' : 'cars'} in your garage, ${activeCars} with store access.${ended ? ` The year of ${ended} ${ended === 1 ? 'car' : 'cars'} is over.` : ''}`
     : 'Everything begins in My Garage. Adding a car is free.';
 
   state.view = garageView(state.view);
@@ -146,11 +158,11 @@ async function openStore(carId, view = 'store') {
 /** A locked app in the store of a car: what opens it. Nothing does for a car that is disabled or stopped. */
 function canUnlock(app) {
   const car = openCar();
-  return Boolean(car && !car.disabled && !myGarage().stopped && !(app.needsLicense && car.customApps));
+  return Boolean(car && !car.disabled && !myGarage().stopped && !(app.needsLicense && hasAccess(car)));
 }
 
 function unlockLabel(app) {
-  return canUnlock(app) ? licenseLabel(app.needsLicense ? 'apps' : 'xdrive') : 'Locked';
+  return canUnlock(app) ? licenseLabel(app.needsLicense ? 'apps' : 'xdrive', openCar()) : 'Locked';
 }
 
 function unlockApp(app) {
@@ -164,10 +176,11 @@ function licensesLeft(kind) {
   return Math.max(0, Number(myGarage().balance[LICENSE_OF[kind][0]]));
 }
 
-function licenseLabel(kind) {
-  if (licensesLeft(kind)) return 'Activate';
+function licenseLabel(kind, car) {
+  const again = kind === 'apps' && car.expired;
+  if (licensesLeft(kind)) return again ? 'Renew' : 'Activate';
   const [pack] = packsOf(kind);
-  return pack ? `Buy ${euro(pack.priceCents)}` : 'Not on sale';
+  return pack ? `${again ? 'Renew' : 'Buy'} ${euro(pack.priceCents)}` : 'Not on sale';
 }
 
 function getLicense(car, kind) {
@@ -184,8 +197,8 @@ function plural(n, one) {
 function licenseTiles(withCars = false) {
   const { balance, cars } = myGarage();
   const tiles = [
-    ...(withCars ? [[cars.length, plural(cars.length, 'Car'), `${cars.filter((c) => c.customApps && !c.disabled).length} active`]] : []),
-    [licensesLeft('apps'), 'Custom Apps', `${plural(licensesLeft('apps'), 'license')} left`],
+    ...(withCars ? [[cars.length, plural(cars.length, 'Car'), `${cars.filter((c) => hasAccess(c) && !c.disabled).length} active`]] : []),
+    [licensesLeft('apps'), 'Custom Apps', `${plural(licensesLeft('apps'), 'license')} left${balance.until ? `, use by ${esc(fmtDay(balance.until))}` : ''}`],
     ...(balance.xdrive > 0 ? [[balance.xdrive, 'xDrive Switch', `${plural(balance.xdrive, 'license')} left`]] : []),
   ];
   return tiles
@@ -203,17 +216,18 @@ function licenseTiles(withCars = false) {
 function licenseLine(car, kind) {
   const { stopped } = myGarage();
   const [, name] = LICENSE_OF[kind];
-  const active = kind === 'apps' ? car.customApps : car.xdrive;
-  const waits = kind === 'xdrive' && !car.customApps; // xDrive works only on top of Custom Apps
+  const active = kind === 'apps' ? hasAccess(car) : car.xdrive;
+  const waits = kind === 'xdrive' && !active && !hasAccess(car); // xDrive is added only on top of Custom Apps
   const left = licensesLeft(kind);
   const [pack] = packsOf(kind);
   let text = left ? `You have ${left} ${plural(left, 'license')}` : kind === 'apps' ? 'Needed for all apps' : 'Four-wheel drive only';
-  if (active) text = kind === 'apps' ? `License #${esc(car.licenseId)}${car.activatedAt ? `, since ${esc(fmtDay(car.activatedAt))}` : ''}` : 'Active on this car';
+  if (active) text = kind === 'xdrive' ? 'Active on this car' : car.until ? `Store access until ${esc(fmtDay(car.until))}` : 'Store access for life';
+  else if (kind === 'apps' && car.expired) text = `Store access ended on ${esc(fmtDay(car.until))}`;
   else if (waits) text = `${pack ? `${euro(pack.priceCents)}, ` : ''}after Custom Apps is active`;
   const button =
     active || waits || car.disabled || stopped || !(left || pack)
       ? ''
-      : `<button type="button" class="btn btn-sm ${kind === 'apps' ? 'btn-primary' : 'btn-ghost'}" data-act="${kind}">${licenseLabel(kind)}</button>`;
+      : `<button type="button" class="btn btn-sm ${kind === 'apps' ? 'btn-primary' : 'btn-ghost'}" data-act="${kind}">${licenseLabel(kind, car)}</button>`;
   return `
     <div class="car-license${active ? ' on' : ''}${waits ? ' waits' : ''}">
       <span class="car-license-mark" aria-hidden="true">${active ? '✓' : ''}</span>
@@ -226,7 +240,8 @@ function licenseLine(car, kind) {
 function carState(car) {
   if (car.disabled) return ['Disabled', 'err'];
   if (!car.customApps) return ['Not active', ''];
-  return canDownload(car) ? ['Active', 'ok'] : ['Stopped', 'warn'];
+  if (!canDownload(car)) return ['Stopped', 'warn'];
+  return car.expired ? ['Year is over', 'warn'] : ['Active', 'ok'];
 }
 
 function renderCar(car) {
@@ -247,6 +262,7 @@ function renderCar(car) {
       <div class="car-engine">${esc(car.engine || 'Add its model, year and engine')}</div>
     </div>
     <div class="car-facts"><span>${car.year ? Number(car.year) : ''}</span><span class="car-vin" title="${esc(car.vin)}">${esc(vinEnd(car))}</span></div>
+    ${car.expired && !car.disabled ? '<p class="item-desc">The apps in this car keep working. Renew for new apps and updates.</p>' : ''}
     ${car.disabled ? `<div class="form-msg">This car is disabled. Write to ${esc(getSupportEmail())}.</div>` : ''}
     <div class="car-licenses">${licenseLine(car, 'apps')}${licenseLine(car, 'xdrive')}</div>
     ${car.disabled ? '' : `<button type="button" class="btn btn-full ${canDownload(car) ? 'btn-primary' : 'btn-ghost'}" data-act="store">${canDownload(car) ? 'Open Store' : 'Look at the Store'}</button>`}
@@ -398,16 +414,17 @@ function carBlock(car) {
       </div>`;
 }
 
-/** Custom Apps for a car without it, xDrive Switch for a car that has Custom Apps. */
+/** Custom Apps for a car without it or whose year is over, xDrive Switch for a car that has Custom Apps. */
 function openActivation(car) {
-  const xdrive = car.customApps;
+  const xdrive = hasAccess(car);
   const kind = xdrive ? 'xdrive' : 'apps';
-  const doubt = xdrive ? '' : vinDoubt(car.vin);
+  const { until } = myGarage().balance;
+  const doubt = car.customApps ? '' : vinDoubt(car.vin);
   openModal({
-    title: `Activate ${LICENSE_OF[kind][1]}`,
+    title: car.expired ? 'Renew Store Access' : `Activate ${LICENSE_OF[kind][1]}`,
     bodyHtml: `
       ${carBlock(car)}
-      <p>This uses <strong>1 ${LICENSE_OF[kind][1]} license</strong>. You have ${licensesLeft(kind)}.</p>
+      <p>This uses <strong>1 ${LICENSE_OF[kind][1]} license</strong>. You have ${licensesLeft(kind)}.${xdrive ? '' : ` This car gets store access ${until ? `until <strong>${esc(fmtDay(until))}</strong>` : 'for one year from today'}. Installed apps keep working after that.`}</p>
       ${doubt ? `<div class="form-msg">Check the VIN. ${esc(doubt)}</div>` : ''}
       <div class="legal-checks">
         <label class="legal-check-row"><input type="checkbox" data-activate-check /><span>I compared this VIN with the car. I know that a used license stays on this VIN forever: it cannot be moved, changed or given back.</span></label>
@@ -417,7 +434,7 @@ function openActivation(car) {
     `,
     actions: [
       { label: 'Cancel', className: 'btn btn-ghost', onClick: closeModal },
-      { label: 'Activate', className: 'btn btn-primary', disabled: true, onClick: () => activateCar(car, xdrive) },
+      { label: car.expired && !xdrive ? 'Renew' : 'Activate', className: 'btn btn-primary', disabled: true, onClick: () => activateCar(car, xdrive) },
     ],
   });
   const checks = [...document.querySelectorAll('[data-activate-check]')];
@@ -429,7 +446,7 @@ async function activateCar(car, xdrive) {
   const buttons = [...$('modalActions').children];
   buttons.forEach((b) => (b.disabled = true));
   setGateMessage('activateMsg', '');
-  const isDone = (c) => Boolean(c && c.customApps && (c.xdrive || !xdrive));
+  const isDone = (c) => Boolean(hasAccess(c) && (c.xdrive || !xdrive));
   let failed = '';
   try {
     takeAuth((await window.cicHub.garage('activate', { carId: car.id, vin: car.vin, xdrive })).state);
@@ -453,7 +470,7 @@ async function activateCar(car, xdrive) {
 }
 
 /** A car just got Custom Apps or xDrive Switch. */
-function showReady(car, kind) {
+function showReady(car, kind, more = '') {
   if (state.carId === car.id) loadCatalogAndRender(); // the open store has new apps now
   openModal({
     title: `${carName(car)} Is Ready`,
@@ -461,7 +478,8 @@ function showReady(car, kind) {
       carBlock(car) +
       (kind === 'xdrive'
         ? '<p><strong>xDrive Switch is active</strong> on this car. Add it to the USB stick from its store.</p>'
-        : '<p><strong>Custom Apps is active</strong> on this car. In its store, start with <strong>Install Custom Apps Flash</strong>, then choose the apps.</p>'),
+        : '<p><strong>Custom Apps is active</strong> on this car. In its store, start with <strong>Install Custom Apps Flash</strong>, then choose the apps. Flash already installed? Go straight to the apps.</p>') +
+      more,
     actions: [
       { label: 'Close', className: 'btn btn-ghost', onClick: closeModal },
       {
@@ -501,7 +519,7 @@ function euro(cents) {
 /** The car of the page. xDrive is sold only for a car. */
 function saleNow() {
   const car = findCar(garage.carId);
-  const needs = car && !car.disabled && (garage.kind === 'xdrive' ? car.customApps && !car.xdrive : !car.customApps);
+  const needs = car && !car.disabled && (garage.kind === 'xdrive' ? hasAccess(car) && !car.xdrive : !hasAccess(car));
   const kind = garage.kind === 'xdrive' && needs ? 'xdrive' : 'apps';
   const packs = packsOf(kind);
   return { kind, car: needs ? car : null, packs, pack: packs.find((p) => p.qty === garage.qty) || packs[0] || null };
@@ -511,10 +529,11 @@ function renderLicensesView() {
   const g = myGarage();
   const { kind, car, packs, pack } = saleNow();
   const xdrive = kind === 'xdrive';
-  $('licenseTitle').textContent = xdrive ? 'Buy xDrive Switch' : 'Buy License';
+  const again = Boolean(car && car.expired);
+  $('licenseTitle').textContent = xdrive ? 'Buy xDrive Switch' : again ? 'Renew Store Access' : 'Buy License';
   $('licenseIntro').textContent = xdrive
     ? 'For one car. One payment, no subscription.'
-    : 'One Custom Apps license for each car. One payment, no subscription, and licenses do not expire.';
+    : 'One Custom Apps license for each car. One payment, nothing renews by itself.';
   $('licenseTiles').innerHTML = licenseTiles();
   $('licenseTiles').classList.toggle('hidden', xdrive || !(licensesLeft('apps') || licensesLeft('xdrive')));
   $('licenseCar').innerHTML = car ? carBlock(car) : '';
@@ -526,7 +545,7 @@ function renderLicensesView() {
     .map((p) => {
       const saved = one ? one.priceCents * p.qty - p.priceCents : 0;
       const title = xdrive ? 'xDrive Switch' : p.qty === 1 ? '1 car' : `${p.qty} cars`;
-      const text = p.qty === 1 ? 'one car, forever' : `${euro(Math.round(p.priceCents / p.qty))} per car${saved > 0 ? `, you save ${euro(saved)}` : ''}`;
+      const text = p.qty === 1 ? 'one car' : `${euro(Math.round(p.priceCents / p.qty))} per car${saved > 0 ? `, you save ${euro(saved)}` : ''}`;
       return `<button type="button" class="web-mode-btn${p.id === pack.id ? ' active' : ''}" aria-pressed="${p.id === pack.id}"><div class="item-title">${title}</div><div class="pack-price">${euro(p.priceCents)}</div><div class="item-meta">${text}</div></button>`;
     })
     .join('');
@@ -538,8 +557,7 @@ function renderLicensesView() {
     })
   );
 
-  $('licenseXdriveText').innerHTML = XDRIVE_RISK;
-  $('licenseXdriveCheck').classList.toggle('hidden', !xdrive);
+  $('licenseRiskText').innerHTML = xdrive ? XDRIVE_RISK : APPS_RISK;
   $('btnLicenseXdrivePage').classList.toggle('hidden', !xdrive || !car);
   $('licenseXdriveRow').classList.toggle('hidden', xdrive || !packsOf('xdrive').length);
   $('licenseXdrivePrice').textContent = packsOf('xdrive').length ? euro(packsOf('xdrive')[0].priceCents) : '';
@@ -547,8 +565,11 @@ function renderLicensesView() {
   if (!pack) note = 'These licenses are not on sale right now.';
   else if (g.stopped) note = 'This pays again for the license whose money was returned.';
   else if (xdrive) note = 'It becomes active on this car by itself, right after the payment.';
+  else if (again && pack.qty === 1) note = 'After the payment you confirm that this car gets the new year.';
   else if (car && pack.qty === 1) note = 'After the payment you compare the VIN once more and activate this car.';
   $('licenseNote').textContent = note;
+  $('licenseYear').classList.toggle('hidden', xdrive || !pack);
+  $('licenseYearPack').classList.toggle('hidden', xdrive || !pack || pack.qty === 1);
   $('licenseDiscount').classList.toggle('hidden', !pack || xdrive || pack.qty !== 1);
   $('licenseVoucher').classList.toggle('hidden', xdrive);
   $('btnBuyPack').textContent = pack ? `Buy for ${euro(pack.priceCents)} + tax` : 'Not on sale';
@@ -559,13 +580,56 @@ function renderLicensesView() {
     .map((o) => {
       const what = [o.customApps && `${o.customApps} × Custom Apps`, o.xdrive && `${o.xdrive} × xDrive Switch`].filter(Boolean).join(' + ');
       const forCar = o.xdrive && findCar(o.carId);
-      return `<div class="surface-row"><div class="item-info"><div class="item-title">${esc(what)}</div><div class="item-meta">${forCar ? `${esc(carName(forCar))} · ` : ''}${esc(fmtDay(o.paidAt))} · Order ${esc(o.id.slice(0, 8))}</div></div><span class="mono-meta ${o.status === 'paid' ? 'ok' : 'warn'}">${euro(o.priceCents)} · ${o.status === 'paid' ? 'Paid' : 'Returned'}</span></div>`;
+      return `<div class="surface-row"><div class="item-info"><div class="item-title">${esc(what)}</div><div class="item-meta">${o.until ? `Store access until ${esc(fmtDay(o.until))} · ` : ''}${forCar ? `${esc(carName(forCar))} · ` : ''}${esc(fmtDay(o.paidAt))} · Order ${esc(o.id.slice(0, 8))}</div><button type="button" class="link-btn" data-confirmation="${esc(o.id)}">Save Confirmation</button></div><span class="mono-meta ${o.status === 'paid' ? 'ok' : 'warn'}">${euro(o.priceCents)} · ${o.status === 'paid' ? 'Paid' : 'Returned'}</span></div>`;
     })
     .join('');
+  document.querySelectorAll('[data-confirmation]').forEach((b) =>
+    b.addEventListener('click', () => saveConfirmation(g.orders.find((o) => o.id === b.dataset.confirmation)))
+  );
+}
+
+/** What was bought and what was accepted before the payment, as a file the buyer keeps (EU law asks for it). */
+function saveConfirmation(order) {
+  const plain = (html) =>
+    new DOMParser()
+      .parseFromString(html.replace(/\s+/g, ' ').replace(/<\/(p|h4|li)>/g, '\n$&'), 'text/html')
+      .body.textContent.split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .join('\n');
+  const car = order.xdrive && findCar(order.carId);
+  const { terms, refunds } = window.CIC_LEGAL_DOCS;
+  const accepted =
+    order.termsVersion === window.CIC_LEGAL_VERSION
+      ? [
+          'Accepted before the payment:',
+          ...[...document.querySelectorAll('#view-licenses .legal-check-row')].slice(0, 2).map((row) => `- ${plain(row.innerHTML)}`),
+          `- ${plain(order.xdrive ? XDRIVE_RISK : APPS_RISK)}`,
+          '',
+          ...[terms, refunds].flatMap((doc) => [doc.title.toUpperCase(), plain(doc.html), '']),
+        ]
+      : [`Accepted before the payment: the Terms of Service, version ${order.termsVersion}. Write to ${getSupportEmail()} for the text.`];
+  const text = [
+    'CIC HUB: PURCHASE CONFIRMATION',
+    '',
+    `Order: ${order.id}`,
+    `Paid: ${fmtDay(order.paidAt)}${order.status === 'paid' ? '' : ' (returned)'}`,
+    `Account: ${state.auth.email}`,
+    order.customApps ? `Bought: Custom Apps license for ${order.customApps === 1 ? '1 car' : `${order.customApps} cars`}` : `Bought: xDrive Switch${car ? ` for ${carName(car)}, VIN ${car.vin}` : ''}`,
+    ...(order.until ? [`Store access until: ${fmtDay(order.until)}. It does not renew by itself.`] : []),
+    `Price: ${euro(order.priceCents)} + tax. The tax and the final amount are on the invoice.`,
+    'Seller: Polar Software, Inc. (Polar.sh), Merchant of Record. The invoice comes by email.',
+    `Software and support: TBE Dev, ${getSupportEmail()}`,
+    '',
+    ...accepted,
+  ].join('\n');
+  const url = URL.createObjectURL(new Blob([text.replaceAll('\n', '\r\n')], { type: 'text/plain;charset=utf-8' }));
+  Object.assign(document.createElement('a'), { href: url, download: `CIC-Hub-order-${order.id.slice(0, 8)}.txt` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 function licenseChecks() {
-  return [...document.querySelectorAll('[data-license-check]')].filter((c) => !c.closest('.hidden'));
+  return [...document.querySelectorAll('[data-license-check]')];
 }
 
 function updateBuyButton() {
@@ -583,6 +647,7 @@ async function buyPack() {
       carId: car && pack.qty === 1 ? car.id : '',
       acceptedTerms: true,
       acceptedWaiver: true,
+      acceptedRisk: true,
       termsVersion: window.CIC_LEGAL_VERSION,
     });
     garage.orderId = res.orderId;
@@ -650,16 +715,18 @@ async function checkGaragePayment() {
   return true;
 }
 
+const CONFIRMATION_NOTE = '<p class="item-meta">Your purchase confirmation is in <strong>Buy License</strong>, under Your Purchases.</p>';
+
 /** After a payment. xDrive is already on its car; for Custom Apps the car is offered when it is clear which one. */
 function offerActivation(order) {
   const g = myGarage();
   const bought = findCar(order.carId);
   if (order.xdrive && bought && bought.xdrive && !licensesLeft('xdrive') && !g.stopped) {
     switchView('garage');
-    showReady(bought, 'xdrive');
+    showReady(bought, 'xdrive', CONFIRMATION_NOTE);
     return;
   }
-  const waiting = g.cars.filter((c) => !c.disabled && !c.customApps);
+  const waiting = g.cars.filter((c) => !c.disabled && !hasAccess(c));
   const only = order.xdrive || !licensesLeft('apps') ? null : waiting.find((c) => c.id === order.carId) || (waiting.length === 1 ? waiting[0] : null);
   const text = g.stopped
     ? 'One more license is missing before activations and downloads open again. See My Garage.'
@@ -676,7 +743,7 @@ function offerActivation(order) {
   };
   openModal({
     title: order.id ? 'Payment Received' : 'Code Accepted',
-    bodyHtml: only ? `<p>Thank you! Do you want to activate this car now?</p>${carBlock(only)}` : `<p>Thank you! ${text}</p>`,
+    bodyHtml: (only ? `<p>Thank you! Do you want to activate this car now?</p>${carBlock(only)}` : `<p>Thank you! ${text}</p>`) + (order.id ? CONFIRMATION_NOTE : ''),
     actions: only
       ? [
           { label: 'Later', className: 'btn btn-ghost', onClick: toGarage },
