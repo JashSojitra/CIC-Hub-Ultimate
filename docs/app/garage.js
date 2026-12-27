@@ -198,7 +198,7 @@ function licenseTiles(withCars = false) {
   const { balance, cars } = myGarage();
   const tiles = [
     ...(withCars ? [[cars.length, plural(cars.length, 'Car'), `${cars.filter((c) => hasAccess(c) && !c.disabled).length} active`]] : []),
-    [licensesLeft('apps'), 'Custom Apps', `${plural(licensesLeft('apps'), 'license')} left${balance.until ? `, use by ${esc(fmtDay(balance.until))}` : ''}`],
+    [licensesLeft('apps'), 'Custom Apps', `${plural(licensesLeft('apps'), 'license')} left`],
     ...(balance.xdrive > 0 ? [[balance.xdrive, 'xDrive Switch', `${plural(balance.xdrive, 'license')} left`]] : []),
   ];
   return tiles
@@ -418,13 +418,12 @@ function carBlock(car) {
 function openActivation(car) {
   const xdrive = hasAccess(car);
   const kind = xdrive ? 'xdrive' : 'apps';
-  const { until } = myGarage().balance;
   const doubt = car.customApps ? '' : vinDoubt(car.vin);
   openModal({
     title: car.expired ? 'Renew Store Access' : `Activate ${LICENSE_OF[kind][1]}`,
     bodyHtml: `
       ${carBlock(car)}
-      <p>This uses <strong>1 ${LICENSE_OF[kind][1]} license</strong>. You have ${licensesLeft(kind)}.${xdrive ? '' : ` This car gets store access ${until ? `until <strong>${esc(fmtDay(until))}</strong>` : 'for one year from today'}. Installed apps keep working after that.`}</p>
+      <p>This uses <strong>1 ${LICENSE_OF[kind][1]} license</strong>. You have ${licensesLeft(kind)}.${xdrive ? '' : ` This car gets store access <strong>for one year from today</strong>. Installed apps keep working after that.`}</p>
       ${doubt ? `<div class="form-msg">Check the VIN. ${esc(doubt)}</div>` : ''}
       <div class="legal-checks">
         <label class="legal-check-row"><input type="checkbox" data-activate-check /><span>I compared this VIN with the car. I know that a used license stays on this VIN forever: it cannot be moved, changed or given back.</span></label>
@@ -565,7 +564,7 @@ function renderLicensesView() {
   if (!pack) note = 'These licenses are not on sale right now.';
   else if (g.stopped) note = 'This pays again for the license whose money was returned.';
   else if (xdrive) note = 'It becomes active on this car by itself, right after the payment.';
-  else if (again && pack.qty === 1) note = 'After the payment you confirm that this car gets the new year.';
+  else if (again && pack.qty === 1) note = 'After the payment you confirm that this car gets the new year. It starts that day.';
   else if (car && pack.qty === 1) note = 'After the payment you compare the VIN once more and activate this car.';
   $('licenseNote').textContent = note;
   $('licenseYear').classList.toggle('hidden', xdrive || !pack);
@@ -580,7 +579,7 @@ function renderLicensesView() {
     .map((o) => {
       const what = [o.customApps && `${o.customApps} × Custom Apps`, o.xdrive && `${o.xdrive} × xDrive Switch`].filter(Boolean).join(' + ');
       const forCar = o.xdrive && findCar(o.carId);
-      return `<div class="surface-row"><div class="item-info"><div class="item-title">${esc(what)}</div><div class="item-meta">${o.until ? `Store access until ${esc(fmtDay(o.until))} · ` : ''}${forCar ? `${esc(carName(forCar))} · ` : ''}${esc(fmtDay(o.paidAt))} · Order ${esc(o.id.slice(0, 8))}</div><button type="button" class="link-btn" data-confirmation="${esc(o.id)}">Save Confirmation</button></div><span class="mono-meta ${o.status === 'paid' ? 'ok' : 'warn'}">${euro(o.priceCents)} · ${o.status === 'paid' ? 'Paid' : 'Returned'}</span></div>`;
+      return `<div class="surface-row"><div class="item-info"><div class="item-title">${esc(what)}</div><div class="item-meta">${forCar ? `${esc(carName(forCar))} · ` : ''}${esc(fmtDay(o.paidAt))} · Order ${esc(o.id.slice(0, 8))}</div><button type="button" class="link-btn" data-confirmation="${esc(o.id)}">Save Confirmation</button></div><span class="mono-meta ${o.status === 'paid' ? 'ok' : 'warn'}">${euro(o.priceCents)} · ${o.status === 'paid' ? 'Paid' : 'Returned'}</span></div>`;
     })
     .join('');
   document.querySelectorAll('[data-confirmation]').forEach((b) =>
@@ -616,7 +615,7 @@ function saveConfirmation(order) {
     `Paid: ${fmtDay(order.paidAt)}${order.status === 'paid' ? '' : ' (returned)'}`,
     `Account: ${state.auth.email}`,
     order.customApps ? `Bought: Custom Apps license for ${order.customApps === 1 ? '1 car' : `${order.customApps} cars`}` : `Bought: xDrive Switch${car ? ` for ${carName(car)}, VIN ${car.vin}` : ''}`,
-    ...(order.until ? [`Store access until: ${fmtDay(order.until)}. It does not renew by itself.`] : []),
+    ...(order.customApps ? ['Store access: 1 year for each car, from the day its license is activated. It does not renew by itself.'] : []),
     `Price: ${euro(order.priceCents)} + tax. The tax and the final amount are on the invoice.`,
     'Seller: Polar Software, Inc. (Polar.sh), Merchant of Record. The invoice comes by email.',
     `Software and support: TBE Dev, ${getSupportEmail()}`,

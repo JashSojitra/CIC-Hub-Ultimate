@@ -17,14 +17,14 @@ window.CIC_LEGAL_DOCS = {
         <li><strong>1 year of store access</strong> for that car: all Custom Apps in the store, new apps and updates.</li>
         <li><strong>The right to keep using what you installed.</strong> The apps on your car keep working after the year. They do not stop and nothing is deleted.</li>
       </ul>
-      <p><strong>The year starts on the day you pay.</strong> For a pack, it starts that day for all its cars, also for the licenses you have not used yet. A license that is not activated before its year ends can no longer be used. For a license you got for free, the year starts when you activate it.</p>
-      <p><strong>Nothing renews by itself</strong> and you are not charged again. When the year of a car is over, its store tells you. New apps and updates are then closed for that car. You can still uninstall, and you can still download the apps this car had before, in the version of the last day. To open the store again, you buy a new license for the car.</p>
+      <p><strong>The year of a car starts on the day you activate its license</strong>, not on the day you pay. Licenses you have not used yet lose no time.</p>
+      <p><strong>Nothing renews by itself</strong> and you are not charged again. When the year of a car is over, its store tells you. New apps and updates are then closed for that car. You can still uninstall, and you can still download the apps this car had before, in the version of the last day. To open the store again, you use a new license for the car. Its new year starts on that day.</p>
       <p>Licenses bought in the <strong>CIC Hub app for Windows</strong> have no end date. Nothing changes for them.</p>
       <h4>3. xDrive Switch</h4>
       <p>xDrive Switch is a separate add-on. It is paid once per car, has no end date and works only on a car that has Custom Apps. Its updates come through the store, so they need store access. Its page shows the supported models and a warning. Read both before you buy.</p>
       <h4>4. One License, One VIN</h4>
       <p>You choose the car when you activate the license, by its 17-character VIN. <strong>After that the VIN cannot be changed and the license cannot be moved to another car.</strong> Compare the VIN with the car first. If the CIC in your car comes from another car, enter the VIN that is stored in the CIC.</p>
-      <p>Licenses you have not used stay in your account until their year ends. They cannot be exchanged for money or moved to another account.</p>
+      <p>Licenses you have not used stay in your account and have no end date. They cannot be exchanged for money or moved to another account.</p>
       <p>You can activate licenses for cars of other people, for example your customers. Then you install the software, give them the updates and answer their questions yourself, and you show them these Terms before the installation.</p>
       <p>You may not share or sell your account, publish or pass on the files, or go around the license check. You may not reverse-engineer the software, except where the law allows it.</p>
       <h4>5. Before You Buy: Will It Work on Your Car?</h4>
@@ -53,7 +53,7 @@ window.CIC_LEGAL_DOCS = {
       <p>The licenses are delivered to your account right after the payment. <strong>All sales are final.</strong> There is no refund, for example, when:</p>
       <ul>
         <li>you changed your mind,</li>
-        <li>you did not use a license before its year ended,</li>
+        <li>you did not use all the licenses you bought,</li>
         <li>you activated the wrong VIN,</li>
         <li>your CIC is not coded, or you do not want to code it,</li>
         <li>you have another unit than CIC Professional, or a CIC software version that the How To page lists as not working or not confirmed,</li>
