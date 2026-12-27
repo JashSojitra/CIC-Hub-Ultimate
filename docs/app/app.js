@@ -1339,7 +1339,7 @@ async function openCompatibilityCheckModal() {
             </div>
             ${cc.description ? `<div class="compat-meta-desc">${esc(cc.description)}</div>` : ''}
             ${cc.instructions ? `<div class="compat-meta-instr"><strong>How to run:</strong> ${esc(cc.instructions)}</div>` : ''}
-            <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note (Indicative Only):</strong> This test is purely informational — it only checks whether those OBD coding flags are currently enabled on your headunit. If some or all flags show as inactive, that does not mean your unit is incompatible. Custom Apps need <code>REMOTE_HMI</code> coded to <code>aktiv</code>. <code>A4A</code>, <code>A4A_REMOTE_APPS</code> and <code>TERMINAL_UI</code> are not needed, and many 2009 and 2010 headunits do not have the last two. The report of version 2.x can still warn about <code>TERMINAL_UI</code>: what counts is <code>REMOTE_HMI</code>.</div>
+            <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. <code>TERMINAL_UI</code> and <code>A4A_REMOTE_APPS</code> are not needed, and many 2009 and 2010 CICs do not have them.</div>
           </div>
           <p class="item-meta">Use a clean <strong>FAT32 (MBR)</strong> USB stick (zero Flash writes — read-only test).</p>
         </div>
@@ -1379,7 +1379,7 @@ async function openCompatibilityCheckModal() {
           </div>
           ${cc.description ? `<div class="compat-meta-desc">${esc(cc.description)}</div>` : ''}
           ${cc.instructions ? `<div class="compat-meta-instr"><strong>How to run:</strong> ${esc(cc.instructions)}</div>` : ''}
-          <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note (Indicative Only):</strong> This test is purely informational — it only checks whether those OBD coding flags are currently enabled on your headunit. If some or all flags show as inactive, that does not mean your unit is incompatible. Custom Apps need <code>REMOTE_HMI</code> coded to <code>aktiv</code>. <code>A4A</code>, <code>A4A_REMOTE_APPS</code> and <code>TERMINAL_UI</code> are not needed, and many 2009 and 2010 headunits do not have the last two. The report of version 2.x can still warn about <code>TERMINAL_UI</code>: what counts is <code>REMOTE_HMI</code>.</div>
+          <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. <code>TERMINAL_UI</code> and <code>A4A_REMOTE_APPS</code> are not needed, and many 2009 and 2010 CICs do not have them.</div>
         </div>
         <div class="compat-drive-head">
           <span>Select USB Drive (Read-Only Test — 0 Flash Writes)</span>

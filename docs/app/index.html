@@ -339,7 +339,7 @@
               <div class="surface-row">
                 <div class="item-info">
                   <div class="item-title">Free Compatibility Check (Informational)</div>
-                  <div class="item-desc">Read-only USB test (zero Flash writes). Purely indicative — it only checks whether the OBD coding flags are currently active. Custom Apps need <strong>REMOTE_HMI</strong> coded to <strong>aktiv</strong>. <strong>A4A</strong>, <strong>A4A_REMOTE_APPS</strong> and <strong>TERMINAL_UI</strong> are not needed, and many 2009 and 2010 headunits do not have the last two.</div>
+                  <div class="item-desc">Read-only USB test (zero Flash writes). It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active. It cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in <strong>0846A</strong>, <strong>0920E</strong> or <strong>0947B</strong>, Custom Apps does not work on it yet, so please wait before you buy.</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnWelcomeCompatCheck">Prepare Test USB</button>
               </div>
@@ -436,7 +436,7 @@
             </div>
 
             <ol class="clean-steps">
-              <li>Check OBD coding: <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> (see <strong>How To</strong>). You can optionally run the indicative <strong>Compatibility Check</strong> below first.</li>
+              <li>Check that <strong>REMOTE_HMI</strong> is active in the CIC coding (see <strong>How To</strong>). You can run the <strong>Compatibility Check</strong> below first.</li>
               <li>Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Install to USB</strong>.</li>
               <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit finishes booting, then insert the USB stick into the glovebox port.</li>
               <li>Wait until CIC finishes installing and reboots automatically. Never turn off the vehicle during installation.</li>
@@ -450,7 +450,7 @@
                 <div class="surface-row">
                   <div class="item-info">
                     <div class="item-title" id="compatFlashTitle">CIC Compatibility Check (Informational)</div>
-                    <div class="item-desc" id="compatFlashDesc">Read-only USB test — purely indicative, checks only whether the OBD coding flags are currently active. Custom Apps need <strong>REMOTE_HMI</strong>.</div>
+                    <div class="item-desc" id="compatFlashDesc">Read-only USB test. It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active.</div>
                   </div>
                   <button class="btn btn-ghost btn-sm" id="btnFlashCompatCheck">Prepare Test USB</button>
                 </div>
@@ -594,8 +594,8 @@
                   <span class="step-num">01</span>
                   <h2>Prerequisites: OBD Coding &amp; Free Compatibility Check</h2>
                 </div>
-                <p>Check the <strong>HU_CIC</strong> module with your OBD coding tool. Custom Apps need <strong>REMOTE_HMI</strong> coded to <strong>aktiv</strong>. <strong>A4A</strong>, <strong>A4A_REMOTE_APPS</strong> and <strong>TERMINAL_UI</strong> are not needed, and many 2009 and 2010 headunits do not have the last two.</p>
-                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. You can run the optional read-only <strong>Compatibility Check</strong> below — note that its output is <strong>purely indicative/subjective</strong>: it only reports whether those OBD flags are currently active or not (inactive flags do not mean your unit is incompatible):</p>
+                <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Restart the CIC afterwards. If the menu still does not appear and your CIC also has <strong>A4A</strong>, set that one too. <strong>TERMINAL_UI</strong> and <strong>A4A_REMOTE_APPS</strong> are not needed, and many 2009 and 2010 CICs do not have them.</p>
+                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. You can run the optional read-only <strong>Compatibility Check</strong> below. It reads the codings, but it cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in <strong>0846A</strong>, <strong>0920E</strong> or <strong>0947B</strong>, Custom Apps does not work on it yet, so please wait before you buy.</p>
                 <div style="margin-top:6px;">
                   <button type="button" class="btn btn-ghost btn-sm" id="btnHelpCompatCheck">Run Free Compatibility Check (USB)</button>
                 </div>
@@ -875,9 +875,9 @@
   <script src="./web-auth-service.js?v=7b6f2bf9"></script>
   <script src="./web-usb-service.js?v=5f36efb4"></script>
   <script src="./web-bridge.js?v=a312c5ac"></script>
-  <script src="./legal-content.js?v=dbc6614f"></script>
+  <script src="./legal-content.js?v=c1161bf7"></script>
   <script src="./store.js?v=00b556ca"></script>
   <script src="./issues.js?v=e29ac4c4"></script>
-  <script src="./app.js?v=2f671653"></script>
+  <script src="./app.js?v=11f682d1"></script>
 </body>
 </html>

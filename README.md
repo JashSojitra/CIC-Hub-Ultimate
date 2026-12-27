@@ -50,7 +50,7 @@ Windows desktop utility & USB installer for classic **CIC** infotainment systems
 2. Create an account, confirm your email, and enter your 17-character VIN carefully.
 3. Review the **How To** section inside the app (OBD coding prerequisites & FAT32 MBR USB guide).
 4. *(Optional)* Run the free read-only **Compatibility Check** USB test inside the app.
-   - *Note:* The Compatibility Check is purely indicative — it only reports whether the OBD coding flags are currently enabled. Custom Apps need `REMOTE_HMI` coded to `aktiv`. `A4A`, `A4A_REMOTE_APPS` and `TERMINAL_UI` are not needed, and many 2009 and 2010 headunits do not have the last two.
+   - *Note:* Custom Apps needs `REMOTE_HMI` set to `aktiv`. If the menu still does not appear after a restart and your CIC also has `A4A`, set that one too. `TERMINAL_UI` and `A4A_REMOTE_APPS` are not needed, and many 2009 and 2010 CICs do not have them. The check only reads the codings, it cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in `0846A`, `0920E` or `0947B`, Custom Apps does not work on it yet, so please wait before you buy.
 5. Unlock your license via **Polar.sh** and make the Flash stick. Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
 6. Make the apps stick in the App Store. In the car choose **Custom Apps > Manage Apps > Install all**, then restart the CIC.
 
