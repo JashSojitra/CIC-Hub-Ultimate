@@ -38,7 +38,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 ## Pricing & Licensing
 
 - **Custom Apps License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €85, 10 for €160, 15 for €250, + tax.
-- One payment, nothing renews by itself. Includes 1 year of store access from the payment: all apps and updates. Installed apps keep working after that.
+- One payment, nothing renews by itself. Includes 1 year of store access for each car, from the day you activate its license: all apps and updates. Installed apps keep working after that.
 - **xDrive Switch: €6 + tax** for each car that has Custom Apps, no end date.
 - Payments, VAT/sales tax, and invoices are handled securely by **Polar.sh** (Merchant of Record).
 - One account holds several cars. A license stays on the 17-character VIN for which you activate it.
