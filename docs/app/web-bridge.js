@@ -19,6 +19,12 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else if (root && typeof root === 'object') {
+    // Another site must not show this app inside its own page and trick a signed-in customer into clicking.
+    // GitHub Pages cannot send frame-ancestors, so the page stays empty in a frame.
+    if (api.isFramed(root)) {
+      root.document.documentElement.style.display = 'none';
+      throw new Error('CIC Hub Web does not run inside another page.');
+    }
     root.cicHub = api.createWebCicHubBridge();
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function buildWebBridge(authMod, usbMod) {
@@ -44,6 +50,26 @@ Anything else:
   function buildProposalMailto() {
     const body = PROPOSAL_BODY.replace(/\n/g, '\r\n');
     return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(PROPOSAL_SUBJECT)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function isFramed(win) {
+    try {
+      return win.top !== win.self;
+    } catch {
+      return true;
+    }
+  }
+
+  /** The payment page is always on polar.sh. Any other address is refused, whoever sent it. */
+  function isPolarCheckoutUrl(raw) {
+    try {
+      const u = new URL(String(raw || ''));
+      return (
+        u.protocol === 'https:' && !u.username && !u.port && (u.hostname === 'polar.sh' || u.hostname.endsWith('.polar.sh'))
+      );
+    } catch {
+      return false;
+    }
   }
 
   function filterPaidEcosystemCatalog(rawCatalog) {
@@ -178,7 +204,7 @@ Anything else:
           await authService.refreshEntitlements();
           return { alreadyPaid: true, state: authService.getPublicState() };
         }
-        if (!res.checkoutUrl || !/^https:\/\//i.test(res.checkoutUrl)) {
+        if (!isPolarCheckoutUrl(res.checkoutUrl)) {
           throw new Error('Checkout URL is invalid.');
         }
         const opened = openUrlFn(res.checkoutUrl);
@@ -192,7 +218,7 @@ Anything else:
         if (res && res.unlocked) {
           return { unlocked: true, kind: res.kind || 'free', state: authService.getPublicState() };
         }
-        if (!res?.checkoutUrl || !/^https:\/\//i.test(res.checkoutUrl)) {
+        if (!isPolarCheckoutUrl(res?.checkoutUrl)) {
           throw new Error('Voucher checkout URL is invalid.');
         }
         const opened = openUrlFn(res.checkoutUrl);
@@ -483,6 +509,8 @@ Anything else:
   return {
     createWebCicHubBridge,
     buildProposalMailto,
+    isFramed,
+    isPolarCheckoutUrl,
     filterPaidEcosystemCatalog,
   };
 });
