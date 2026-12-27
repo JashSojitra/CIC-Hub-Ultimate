@@ -499,12 +499,12 @@
     }
 
     /** The store of one car. Links and the license come only with `download`, and only for what the car has. */
-    async fetchCatalog(carId, { download = false } = {}) {
+    async fetchCatalog(carId, { download = false, apps = [] } = {}) {
       const token = await this.ensureValidToken();
       try {
         return await httpJson(
           this.fetchImpl,
-          `${this.supabaseUrl}/functions/v1/get-catalog?client=2&car=${encodeURIComponent(carId)}${download ? '&download=1' : ''}`,
+          `${this.supabaseUrl}/functions/v1/get-catalog?client=2&car=${encodeURIComponent(carId)}${download ? `&download=1&apps=${encodeURIComponent(apps.join(','))}` : ''}`,
           { method: 'GET', headers: this._authHeaders(token) }
         );
       } catch (err) {

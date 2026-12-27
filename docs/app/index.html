@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="shortcut icon" href="./icon.ico" />
   <title>CIC Hub Web — Custom Apps &amp; USB Installer</title>
-  <link rel="stylesheet" href="./styles.css?v=f92ba88c" />
+  <link rel="stylesheet" href="./styles.css?v=e4dce283" />
 </head>
 <body>
   <div class="beta-corner" aria-label="Beta release">BETA</div>
@@ -357,7 +357,7 @@
               <ol class="garage-steps">
                 <li><strong>Add your car</strong><span>Model, year, engine and VIN.</span></li>
                 <li><strong>Buy a license</strong><span>Custom Apps for one car or more. xDrive Switch is extra.</span></li>
-                <li><strong>Activate it</strong><span>One license for one car, forever.</span></li>
+                <li><strong>Activate it</strong><span>One license for one car, by its VIN.</span></li>
                 <li><strong>Open its store</strong><span>Choose the apps and write the USB stick.</span></li>
               </ol>
             </div>
@@ -396,7 +396,7 @@
               <div class="surface-row">
                 <div class="item-info">
                   <div class="item-title">Free Compatibility Check (Informational)</div>
-                  <div class="item-desc">Read-only USB test (zero Flash writes). It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active. It cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in <strong>0846A</strong>, <strong>0920E</strong> or <strong>0947B</strong>, Custom Apps does not work on it yet, so please wait before you buy.</div>
+                  <div class="item-desc">Read-only USB test (zero Flash writes). It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active. It cannot tell yet if your CIC software version works, so look at the last part of HMI Build in the report. If it starts with <strong>08</strong> and your CIC has no <strong>REMOTE_HMI</strong> in its coding, Custom Apps does not work. If it has <strong>REMOTE_HMI</strong>, set it to <strong>aktiv</strong> first: the apps may work, but this is not confirmed yet. If it starts with <strong>09</strong> (for example 0920E, 0947B), it may not work yet, so please wait before you buy.</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnWelcomeCompatCheck">Prepare Test USB</button>
               </div>
@@ -442,19 +442,20 @@
               <div class="legal-checks">
                 <label class="legal-check-row">
                   <input type="checkbox" data-license-check />
-                  <span>I have read and accept the <button type="button" class="inline-link" data-legal-tab="terms">Terms of Service</button> &amp; <button type="button" class="inline-link" data-legal-tab="privacy">Privacy Policy</button> (independent personal project with no brand affiliation; BETA / AS-IS software where some features may work partially or not at all on certain vehicles; zero developer liability).</span>
+                  <span>I have read and accept the <button type="button" class="inline-link" data-legal-tab="terms">Terms of Service</button> &amp; <button type="button" class="inline-link" data-legal-tab="privacy">Privacy Policy</button>.</span>
                 </label>
                 <label class="legal-check-row">
                   <input type="checkbox" data-license-check />
-                  <span>I want what I buy delivered to my account right after payment. I know that <strong>no refunds</strong> are offered and I waive the 14-day EU right of withdrawal (<button type="button" class="inline-link" data-legal-tab="refunds">Refund Policy</button>).</span>
+                  <span>I want what I buy in my account right after the payment, and I know that I then lose the 14-day EU right of withdrawal. <strong>No refunds</strong> are given (<button type="button" class="inline-link" data-legal-tab="refunds">Refund Policy</button>).</span>
                 </label>
-                <label class="legal-check-row" id="licenseXdriveCheck">
+                <label class="legal-check-row">
                   <input type="checkbox" data-license-check />
-                  <span id="licenseXdriveText"></span>
+                  <span id="licenseRiskText"></span>
                 </label>
               </div>
 
               <div class="form-msg hidden" id="licenseMsg"></div>
+              <p id="licenseYear">Includes <strong>1 year of store access</strong>: all apps and updates. Installed apps keep working after that.<span id="licenseYearPack"> The year starts at payment for all cars of the pack.</span></p>
               <button type="button" class="btn btn-primary btn-full" id="btnBuyPack" disabled></button>
               <p class="item-meta">Paid through Polar.sh: cards, Apple Pay, Google Pay, invoice by email. The tax of your country is added on the payment page. <span id="licenseDiscount">If you have a discount code, type it there.</span></p>
 
@@ -741,8 +742,8 @@
                   <span class="step-num">01</span>
                   <h2>Prerequisites: OBD Coding &amp; Free Compatibility Check</h2>
                 </div>
-                <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Many cars need it, or the apps will not show in the menu. Restart the CIC afterwards. You can ignore <strong>TERMINAL_UI</strong> and <strong>A4A</strong>.</p>
-                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. Before you buy, run the free <strong>Compatibility Check</strong> below: it shows if REMOTE_HMI is already coded. If the last part of HMI Build in its report starts with <strong>08</strong> or <strong>09</strong> (for example 0846A, 0920E, 0947B), Custom Apps may not work yet, even with the coding. We are working on it, so please wait before you buy.</p>
+                <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Many cars need it, or the apps will not show in the menu. Restart the CIC afterwards. Usually this one is enough. If the menu still does not show, set the other three that the Compatibility Check reads too, if your CIC has them: <strong>TERMINAL_UI</strong>, <strong>A4A</strong> and <strong>A4A_REMOTE_APPS</strong>.</p>
+                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. Before you buy, run the free <strong>Compatibility Check</strong> below: it shows if REMOTE_HMI is already coded. Then look at the last part of HMI Build in its report. If it starts with <strong>08</strong> and your CIC has no <strong>REMOTE_HMI</strong> in its coding, Custom Apps does not work. If it has <strong>REMOTE_HMI</strong>, set it to <strong>aktiv</strong> first: the apps may work, but this is not confirmed yet. If it starts with <strong>09</strong> (for example 0920E, 0947B), it may not work yet, even with the coding. We are working on it, so please wait before you buy.</p>
                 <div style="margin-top:6px;">
                   <button type="button" class="btn btn-ghost btn-sm" id="btnHelpCompatCheck">Run Free Compatibility Check (USB)</button>
                 </div>
@@ -1020,13 +1021,13 @@
   </div>
   <script src="./zip-codec.js?v=06d240ac"></script>
   <script src="./web-crypto.js?v=56e0e480"></script>
-  <script src="./web-auth-service.js?v=e2403ab3"></script>
+  <script src="./web-auth-service.js?v=25d6a804"></script>
   <script src="./web-usb-service.js?v=b5330ad3"></script>
-  <script src="./web-bridge.js?v=13f3284d"></script>
-  <script src="./legal-content.js?v=1faa246e"></script>
+  <script src="./web-bridge.js?v=d637471e"></script>
+  <script src="./legal-content.js?v=ef26f645"></script>
   <script src="./store.js?v=c7a466e3"></script>
   <script src="./issues.js?v=1051eba0"></script>
-  <script src="./garage.js?v=378fd105"></script>
+  <script src="./garage.js?v=ed3226bc"></script>
   <script src="./app.js?v=8857447b"></script>
 </body>
 </html>
