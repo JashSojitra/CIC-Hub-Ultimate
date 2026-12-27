@@ -37,7 +37,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 
 ## Pricing & Licensing
 
-- **One-Time Lifetime License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €80, 10 for €150, + tax.
+- **One-Time Lifetime License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €85, 10 for €160, 15 for €250, + tax.
 - **xDrive Switch: €6 + tax** for each car that has Custom Apps.
 - Ongoing updates & fixes to included apps — **free forever**.
 - Payments, VAT/sales tax, and invoices are handled securely by **Polar.sh** (Merchant of Record).
