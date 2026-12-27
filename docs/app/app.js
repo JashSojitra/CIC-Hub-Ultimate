@@ -147,9 +147,16 @@ function getLinks() {
 
 /* ---------- Modal ---------- */
 let modalLocked = false;
+let modalOpener = null; // gets the keyboard back when the window closes
+
+/** The keyboard and screen readers cannot reach the page behind an open window. */
+function setPageBehind(behind) {
+  for (const el of document.body.children) if (el !== $('modalBackdrop')) el.inert = behind;
+}
 
 function openModal({ title, bodyHtml, actions = [], locked = false, wide = false }) {
   modalLocked = locked;
+  if ($('modalBackdrop').classList.contains('hidden')) modalOpener = document.activeElement;
   $('modalTitle').textContent = title;
   $('modalBody').innerHTML = bodyHtml;
   $('modalCloseBtn').classList.toggle('hidden', locked);
@@ -167,6 +174,9 @@ function openModal({ title, bodyHtml, actions = [], locked = false, wide = false
     actionsEl.appendChild(btn);
   }
   $('modalBackdrop').classList.remove('hidden');
+  setPageBehind(true);
+  if (modalBox) modalBox.focus({ preventScroll: true });
+  rememberPlace(true);
 }
 
 function openLegalModal(activeKey = 'terms') {
@@ -215,6 +225,9 @@ function resetPayConsentChecks() {
 function closeModal() {
   if (modalLocked) return;
   $('modalBackdrop').classList.add('hidden');
+  setPageBehind(false);
+  if (modalOpener) modalOpener.focus({ preventScroll: true });
+  modalOpener = null;
 }
 
 function showError(title, msg) {
@@ -250,6 +263,7 @@ function setAuthMode(mode) {
   if ($('signUpNameWrap')) $('signUpNameWrap').classList.toggle('hidden', mode !== 'signup');
   $('vinFields').classList.toggle('hidden', mode !== 'signup' || state.isWeb); // web: cars are added in My Garage
   $('btnAuthSubmit').textContent = mode === 'signup' ? 'Create Account' : 'Sign In';
+  $('authPassword').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
   $('btnForgotPassword').classList.toggle('hidden', mode !== 'signin');
   if ($('btnResendConfirm')) $('btnResendConfirm').classList.toggle('hidden', mode !== 'signin');
   setAuthMessage('');
@@ -493,6 +507,42 @@ function switchView(name) {
   $('mainScroll').scrollTop = 0;
   updateStoreActionBar();
   if (state.view === 'issues') loadIssues();
+  rememberPlace();
+}
+
+/* ---------- Back button of the browser (web) ---------- */
+/* Each page and each window gets a place in the history. Back then closes the window or shows the page before, instead of
+ * leaving CIC Hub, and a page that the phone had to load again opens where it was. */
+let goingBack = false;
+
+function rememberPlace(open = false) {
+  if (!state.isWeb || goingBack) return;
+  const place = { view: state.view, carId: state.view in CAR_VIEWS ? state.carId : '', open };
+  const now = history.state;
+  if (now && now.view === place.view && now.carId === place.carId && (now.open || !open)) return;
+  history.pushState(place, '');
+}
+
+function showPlace({ view, carId }) {
+  goingBack = true;
+  if (carId && carId !== state.carId && findCar(carId)) openStore(carId, view);
+  else switchView(view);
+  goingBack = false;
+}
+
+function onBrowserBack(e) {
+  const place = e.state || { view: 'welcome', carId: '', open: false };
+  if (modalLocked) {
+    history.forward(); // files are being written
+    return;
+  }
+  const overPage = Boolean(store.page && !store.page.inView);
+  const hadWindow = overPage || !$('modalBackdrop').classList.contains('hidden') || $('appSidebar').classList.contains('open');
+  closeModal();
+  if (overPage) closeAppPage();
+  closeMobileMenu();
+  if (state.auth.garage && (place.view !== state.view || (place.carId && place.carId !== state.carId))) showPlace(place);
+  else if (!hadWindow && !place.open) history.back(); // the place of a window that was already closed with its button
 }
 
 /* ---------- Rendering ---------- */
@@ -542,6 +592,7 @@ function renderSidebarUsb() {
 }
 
 function renderFlashView() {
+  document.body.classList.toggle('zip-mode', state.isWeb && state.targetMode === 'zip');
   const catalog = getCatalog();
   if (!catalog) return;
 
@@ -1412,7 +1463,7 @@ async function openCompatibilityCheckModal() {
             </div>
             ${cc.description ? `<div class="compat-meta-desc">${esc(cc.description)}</div>` : ''}
             ${cc.instructions ? `<div class="compat-meta-instr"><strong>How to run:</strong> ${esc(cc.instructions)}</div>` : ''}
-            <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. <code>TERMINAL_UI</code> and <code>A4A_REMOTE_APPS</code> are not needed, and many 2009 and 2010 CICs do not have them.</div>
+            <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. Usually this one is enough. If the menu still does not show after the installation, set <code>TERMINAL_UI</code>, <code>A4A</code> and <code>A4A_REMOTE_APPS</code> too, if your CIC has them.</div>
           </div>
           <p class="item-meta">Use a clean <strong>FAT32 (MBR)</strong> USB stick (zero Flash writes — read-only test).</p>
           ${fat32Help()}
@@ -1794,6 +1845,7 @@ function wireEvents() {
   if ($('btnEmailSupport')) {
     $('btnEmailSupport').addEventListener('click', () => {
       copyTextWithNotice(getSupportEmail(), 'Support email');
+      if (state.isWeb) window.location.href = `mailto:${getSupportEmail()}`; // nothing happens without a mail program
     });
   }
 
@@ -2018,6 +2070,7 @@ function wireEvents() {
     $('btnMobileMenu').addEventListener('click', () => {
       if ($('appSidebar')) $('appSidebar').classList.toggle('open');
       if ($('mobileNavBackdrop')) $('mobileNavBackdrop').classList.toggle('hidden');
+      rememberPlace(true);
     });
   }
   if ($('mobileNavBackdrop')) {
@@ -2074,6 +2127,10 @@ async function init() {
   if (state.isWeb) {
     state.targetMode = 'zip';
     document.body.classList.add('is-web');
+    window.addEventListener('popstate', onBrowserBack);
+    window.addEventListener('beforeunload', (e) => {
+      if (state.busy) e.preventDefault(); // the browser asks before it closes a page that still writes the stick
+    });
     if ($('authRememberWrap')) $('authRememberWrap').classList.remove('hidden');
     if ($('authBackSiteWrap')) $('authBackSiteWrap').classList.remove('hidden');
     if ($('sidebarBackSite')) $('sidebarBackSite').classList.remove('hidden');
@@ -2085,6 +2142,7 @@ async function init() {
   state.auth = await window.cicHub.getAuthState();
   renderAll();
   if (!state.auth.signedIn && state.auth.configured) setAuthMessage(state.auth.accountError);
+  if (state.isWeb && state.auth.garage && history.state) showPlace(history.state);
   checkAppUpdateInBackground();
   if (storeIsOpen()) {
     await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);

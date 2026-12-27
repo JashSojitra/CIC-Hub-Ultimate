@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="shortcut icon" href="./icon.ico" />
   <title>CIC Hub Web — Custom Apps &amp; USB Installer</title>
-  <link rel="stylesheet" href="./styles.css?v=884bc4b2" />
+  <link rel="stylesheet" href="./styles.css?v=a6540bab" />
 </head>
 <body>
   <div class="beta-corner" aria-label="Beta release">BETA</div>
@@ -575,7 +575,8 @@
 
             <ol class="clean-steps">
               <li>Check that <strong>REMOTE_HMI</strong> is active in the CIC coding (see <strong>How To</strong>). You can run the <strong>Compatibility Check</strong> below first.</li>
-              <li>Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Install to USB</strong>.</li>
+              <li class="no-zip">Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Install to USB</strong>.</li>
+              <li class="zip-only">Click <strong>Download Flash ZIP</strong>. Unpack it and put what is inside directly on a clean <strong>FAT32 (MBR)</strong> USB stick, not in a folder.</li>
               <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit finishes booting, then insert the USB stick into the glovebox port.</li>
               <li>Wait until CIC finishes installing and reboots automatically. Never turn off the vehicle during installation.</li>
             </ol>
@@ -601,7 +602,8 @@
               </div>
               <div class="surface" id="uninstallList"></div>
               <ol class="clean-steps">
-                <li>Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Uninstall</strong> above.</li>
+                <li class="no-zip">Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Uninstall</strong> above.</li>
+                <li class="zip-only">Click <strong>Uninstall</strong> above to download its ZIP. Unpack it and put what is inside directly on a clean <strong>FAT32 (MBR)</strong> USB stick, not in a folder.</li>
                 <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit finishes booting, then insert the USB stick into the <strong>glovebox USB port</strong>.</li>
                 <li>Wait until CIC finishes uninstalling and reboots automatically. Never turn off the vehicle or unplug the USB stick during uninstall.</li>
               </ol>
@@ -1009,8 +1011,8 @@
   </div>
 
   <!-- Modal Dialog -->
-  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
-    <div class="modal">
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" tabindex="-1">
       <div class="modal-head">
         <h3 id="modalTitle">Notice</h3>
         <button class="modal-close" id="modalCloseBtn" aria-label="Close">&times;</button>
@@ -1022,12 +1024,12 @@
   <script src="./zip-codec.js?v=06d240ac"></script>
   <script src="./web-crypto.js?v=56e0e480"></script>
   <script src="./web-auth-service.js?v=25d6a804"></script>
-  <script src="./web-usb-service.js?v=b5330ad3"></script>
+  <script src="./web-usb-service.js?v=3c6db1cf"></script>
   <script src="./web-bridge.js?v=d637471e"></script>
   <script src="./legal-content.js?v=8d550620"></script>
-  <script src="./store.js?v=c7a466e3"></script>
+  <script src="./store.js?v=64820266"></script>
   <script src="./issues.js?v=1051eba0"></script>
-  <script src="./garage.js?v=c1b205b1"></script>
-  <script src="./app.js?v=8857447b"></script>
+  <script src="./garage.js?v=88a9b448"></script>
+  <script src="./app.js?v=1d288697"></script>
 </body>
 </html>

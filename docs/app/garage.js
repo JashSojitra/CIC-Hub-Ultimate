@@ -369,14 +369,26 @@ function openCarForm(car = null) {
       }
     }
     save.disabled = true;
+    const inGarage = () => Boolean(fields.vin && myGarage()?.cars.some((c) => c.vin === fields.vin));
+    const wasThere = inGarage();
     try {
       const { state: auth } = await window.cicHub.garage('save_car', fields);
       closeModal();
       takeAuth(auth);
     } catch (err) {
-      save.disabled = false;
       const msg = cleanErr(err);
       await syncIfSignedOutError(err, msg);
+      // The internet can go away after the server saved a new car. Look before saying that it failed.
+      try {
+        takeAuth(await window.cicHub.refreshEntitlements());
+      } catch {
+        // The message below stays
+      }
+      if (!car && !wasThere && inGarage()) {
+        closeModal();
+        return;
+      }
+      save.disabled = false;
       setGateMessage('carMsg', msg);
     }
   });

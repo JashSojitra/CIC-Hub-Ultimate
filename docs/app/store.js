@@ -398,7 +398,10 @@ function openAppPage(appId, { toFeedback = false, inView = false } = {}) {
   $('feedbackForm').reset();
   setGateMessage('feedbackMsg', '');
   renderAppPage();
-  if (!inView) $('btnAppPageClose').focus();
+  if (!inView) {
+    $('btnAppPageClose').focus();
+    rememberPlace(true);
+  }
   if (!SHOW_FEEDBACK) return;
   loadThread().then(() => {
     if (toFeedback && store.page && store.page.appId === appId) {
@@ -721,7 +724,9 @@ function wireStoreEvents() {
     if (e.target === $('appPage')) closeAppPage();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && store.page && !store.page.inView && $('modalBackdrop').classList.contains('hidden')) closeAppPage();
+    if (e.key !== 'Escape') return;
+    if (!$('modalBackdrop').classList.contains('hidden')) closeModal();
+    else if (store.page && !store.page.inView) closeAppPage();
   });
   $('btnAppPageLike').addEventListener('click', () => store.page && toggleLike(store.page.appId));
   $('btnAppPageAdd').addEventListener('click', () => {
