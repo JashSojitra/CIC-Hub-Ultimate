@@ -72,12 +72,12 @@
         <div class="vin-fields hidden" id="vinFields">
           <label class="field">
             <span>Vehicle VIN (17 characters)</span>
-            <input type="text" id="authVin" maxlength="17" placeholder="17-character VIN" spellcheck="false" />
+            <input type="text" id="authVin" maxlength="25" placeholder="17-character VIN" spellcheck="false" />
           </label>
 
           <label class="field">
             <span>Confirm VIN</span>
-            <input type="text" id="authVinConfirm" maxlength="17" placeholder="Re-enter VIN to confirm" spellcheck="false" />
+            <input type="text" id="authVinConfirm" maxlength="25" placeholder="Re-enter VIN to confirm" spellcheck="false" />
           </label>
 
           <p class="field-hint warn-hint">Double-check all 17 characters. Your VIN is permanently bound after license issuance — it cannot be changed later and digital licenses are non-refundable.</p>
@@ -114,6 +114,23 @@
     </div>
   </div>
 
+  <!-- Signed in, but the account could not be loaded (no internet at the start) -->
+  <div class="auth-gate hidden" id="offlineGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <h1>No Connection</h1>
+        <p>You are still signed in. CIC Hub needs the internet to load your account and your apps.</p>
+      </div>
+      <div class="form-msg hidden" id="offlineGateMessage"></div>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary btn-full" id="btnRetryAccount">Try Again</button>
+      </div>
+      <div class="auth-foot">
+        <button class="link-btn" id="btnOfflineGateSignOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Profile / VIN Registration Gate (shown if signed in without Name/VIN) -->
   <div class="auth-gate hidden" id="vinGate">
     <div class="auth-card">
@@ -130,15 +147,15 @@
 
         <label class="field">
           <span>Vehicle VIN (17 characters)</span>
-          <input type="text" id="vinGateInput" maxlength="17" placeholder="17-character VIN" spellcheck="false" required />
+          <input type="text" id="vinGateInput" maxlength="25" placeholder="17-character VIN" spellcheck="false" required />
         </label>
 
         <label class="field">
           <span>Confirm VIN</span>
-          <input type="text" id="vinGateConfirm" maxlength="17" placeholder="Re-enter VIN to confirm" spellcheck="false" required />
+          <input type="text" id="vinGateConfirm" maxlength="25" placeholder="Re-enter VIN to confirm" spellcheck="false" required />
         </label>
 
-        <p class="field-hint warn-hint">Double-check all 17 characters. Your VIN is permanently locked after license issuance.</p>
+        <p class="field-hint warn-hint">Double-check all 17 characters. Your VIN is permanently locked after license issuance. If the CIC came from another car, write to support before you buy: it may still know the VIN of that car.</p>
 
         <div class="form-msg hidden" id="vinGateMessage"></div>
 
@@ -872,12 +889,12 @@
   </div>
   <script src="./zip-codec.js?v=06d240ac"></script>
   <script src="./web-crypto.js?v=56e0e480"></script>
-  <script src="./web-auth-service.js?v=7b6f2bf9"></script>
-  <script src="./web-usb-service.js?v=5f36efb4"></script>
-  <script src="./web-bridge.js?v=d76bac9a"></script>
+  <script src="./web-auth-service.js?v=d2959e88"></script>
+  <script src="./web-usb-service.js?v=b5330ad3"></script>
+  <script src="./web-bridge.js?v=a0ee85fb"></script>
   <script src="./legal-content.js?v=c1161bf7"></script>
   <script src="./store.js?v=00b556ca"></script>
   <script src="./issues.js?v=e29ac4c4"></script>
-  <script src="./app.js?v=11f682d1"></script>
+  <script src="./app.js?v=96b31f7c"></script>
 </body>
 </html>

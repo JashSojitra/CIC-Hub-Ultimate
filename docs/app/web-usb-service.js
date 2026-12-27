@@ -95,6 +95,49 @@
     '.webp': 'image/webp',
   };
 
+  // The car starts an installer only when it finds copie_scr.sh, and lists an app only when it finds app.meta.
+  // They are written last, so a stick that was pulled out early does nothing in the car.
+  const START_FILE = /^copie_scr\.sh$|(^|\/)app\.meta$/;
+
+  function startFilesLast(entries) {
+    return [entries.filter((e) => !START_FILE.test(e.name)), entries.filter((e) => START_FILE.test(e.name))];
+  }
+
+  /** May "Clean" delete it? "x.crswap" is what the browser leaves behind when x was not finished. */
+  function isCleanable(lower) {
+    return CLEANABLE_ITEMS.has(lower.replace(/\.crswap$/, ''));
+  }
+
+  /** What went wrong on the stick, in words. Other errors stay as they are. */
+  function stickError(err) {
+    const texts = {
+      QuotaExceededError: 'The USB stick is full. Use an empty stick.',
+      NotFoundError:
+        'The USB stick was taken out or stopped answering. Put it back, select it again and write it again before you use it in the car.',
+      NotReadableError: 'The USB stick does not answer properly. Try again with another stick.',
+      InvalidStateError: 'The USB stick changed while it was written. Select it again and write it again.',
+      NoModificationAllowedError:
+        'A file on the USB stick is in use, or the stick is locked. Close other windows that use it and try again.',
+      NotAllowedError: 'The browser may no longer write to this folder. Select the USB stick again and allow the changes.',
+    };
+    const text = texts[err?.name];
+    return text ? new Error(text, { cause: err }) : err;
+  }
+
+  /** The download link of a file, wherever the catalog lists it. */
+  function findUrl(catalog, filename) {
+    const apps = catalog?.apps || [];
+    const all = [
+      catalog?.flashCore,
+      catalog?.hddRuntime,
+      catalog?.compatibilityCheck,
+      ...(catalog?.maintenanceTools || []),
+      ...apps,
+      ...apps.flatMap((a) => a.versions || []),
+    ];
+    return all.find((p) => p?.filename === filename)?.url || null;
+  }
+
   function assertSafeDownloadUrl(urlString, { allowLocalHttp = false } = {}) {
     let parsed;
     try {
@@ -185,7 +228,7 @@
       }
       if (isIgnoredItem(lower)) continue;
       visibleItems.push(name);
-      if (!CLEANABLE_ITEMS.has(lower)) foreignItems.push(name);
+      if (!isCleanable(lower)) foreignItems.push(name);
     }
     return {
       name: dirHandle.name || 'USB Drive',
@@ -243,7 +286,7 @@
     const names = [];
     for await (const [name] of dirHandle.entries()) names.push(name);
     for (const name of names) {
-      if (CLEANABLE_ITEMS.has(String(name).toLowerCase())) await removeDirectoryEntrySafe(dirHandle, name);
+      if (isCleanable(String(name).toLowerCase())) await removeDirectoryEntrySafe(dirHandle, name);
     }
     return true;
   }
@@ -275,6 +318,13 @@
       }
       throw err;
     }
+  }
+
+  async function removeFileInHandle(rootHandle, relPath) {
+    const parts = relPath.split('/');
+    let dir = rootHandle;
+    for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: false });
+    await dir.removeEntry(parts[parts.length - 1]);
   }
 
   async function readFileFromHandle(rootHandle, relPath) {
@@ -340,7 +390,12 @@
       const safeUrl = assertSafeDownloadUrl(pkg.url, { allowLocalHttp: this.allowLocalHttp });
 
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      // The limit is for silence, not for the whole file: slow internet may take minutes
+      let timer = setTimeout(() => controller.abort(), timeoutMs);
+      const stillAlive = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), timeoutMs);
+      };
       let bytes;
       try {
         // Keep request simple (no custom headers) so Supabase Storage signed URLs never fail CORS preflight
@@ -350,8 +405,9 @@
           signal: controller.signal,
         });
         if (!res.ok) {
-          throw new Error(`HTTP ${res.status} while downloading ${pkg.filename}.`);
+          throw Object.assign(new Error(`HTTP ${res.status} while downloading ${pkg.filename}.`), { status: res.status });
         }
+        stillAlive();
 
         const total = Number(res.headers && res.headers.get('content-length')) || 0;
         if (res.body && typeof res.body.getReader === 'function') {
@@ -362,6 +418,7 @@
             while (true) {
               const { value, done } = await reader.read();
               if (done) break;
+              stillAlive();
               chunks.push(value);
               received += value.byteLength;
               if (onProgress) onProgress({ received, total });
@@ -381,7 +438,12 @@
         }
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          throw new Error(`Download timed out for ${pkg.filename}.`);
+          throw Object.assign(new Error('The download stopped. Check your internet connection and try again.'), { network: true });
+        }
+        if (err instanceof TypeError) {
+          throw Object.assign(new Error('The download failed. Check your internet connection and try again.', { cause: err }), {
+            network: true,
+          });
         }
         throw err;
       } finally {
@@ -397,6 +459,23 @@
 
       this.memCache.set(expectedHash, bytes);
       return { bytes, origin: 'online' };
+    }
+
+    /**
+     * fetchVerifiedBytes with a second try. The links live 60 seconds, so on slow internet the last ones expire
+     * while the first files download. freshUrl(filename) gives a new link.
+     */
+    async fetchVerifiedBytesFresh(pkg, { freshUrl, onRetry, ...options } = {}) {
+      try {
+        return await this.fetchVerifiedBytes(pkg, options);
+      } catch (err) {
+        const expired = [400, 401, 403].includes(err.status);
+        if (!freshUrl || !(expired || err.network)) throw err;
+        if (onRetry && err.network) onRetry();
+        const url = await freshUrl(pkg.filename);
+        if (!url) throw new Error('The App Store was updated a moment ago. Refresh it and try again.');
+        return await this.fetchVerifiedBytes({ ...pkg, url }, options);
+      }
     }
 
     async fetchPictureObjectUrl(media, mime) {
@@ -416,6 +495,7 @@
       licenseBytes = null,
       requireLicense = false,
       requireCopieScr = true,
+      freshUrl = null,
       onStep,
     }) {
       const emit = (pct, message) => onStep && onStep({ pct, message });
@@ -432,7 +512,9 @@
       }
 
       emit(15, `Fetching ${pkg.name} (${pkg.version || 'latest'})...`);
-      const { bytes: zipBytes, origin } = await this.fetchVerifiedBytes(pkg, {
+      const { bytes: zipBytes, origin } = await this.fetchVerifiedBytesFresh(pkg, {
+        freshUrl,
+        onRetry: () => emit(undefined, 'The connection is slow, trying again...'),
         onProgress: ({ received, total }) => {
           if (total > 0) {
             const pct = 15 + Math.round((received / total) * 45);
@@ -471,8 +553,9 @@
       };
     }
 
-    async assembleMultiAppHddPack({ catalog, selectedAppIds, onStep }) {
+    async assembleMultiAppHddPack({ catalog, selectedAppIds, freshUrl = null, onStep }) {
       const emit = (pct, message) => onStep && onStep({ pct, message });
+      const again = { freshUrl, onRetry: () => emit(undefined, 'The connection is slow, trying again...') };
       if (!Array.isArray(selectedAppIds) || selectedAppIds.length === 0) {
         throw new Error('Select at least one app before generating the USB pack.');
       }
@@ -487,7 +570,7 @@
       });
 
       emit(10, 'Fetching the Custom Apps runtime...');
-      const runtimeRes = await this.fetchVerifiedBytes(catalog.hddRuntime);
+      const runtimeRes = await this.fetchVerifiedBytesFresh(catalog.hddRuntime, again);
 
       const fileMap = new Map();
       const runtimeEntries = (await zipApi.readZip(runtimeRes.bytes)).filter((e) => !e.isDirectory);
@@ -501,7 +584,7 @@
           20 + Math.round((i / selectedApps.length) * 50),
           `Fetching ${app.name} (${i + 1}/${selectedApps.length})...`
         );
-        const appRes = await this.fetchVerifiedBytes(app);
+        const appRes = await this.fetchVerifiedBytesFresh(app, again);
         const appEntries = (await zipApi.readZip(appRes.bytes)).filter((e) => !e.isDirectory);
         const prefix = `${STICK_APPS_DIR}/${app.folderId}/`;
         if (!appEntries.length || appEntries.some((f) => !f.name.startsWith(prefix))) {
@@ -563,7 +646,7 @@
 
       if (mode === 'zip') {
         emit(85, `Building ready-to-copy archive (${zipFilename})...`);
-        const zipBytes = await zipApi.writeZip(entries, { compress: true });
+        const zipBytes = await zipApi.writeZip(startFilesLast(entries).flat(), { compress: true });
         emit(95, `Downloading ${zipFilename}...`);
         this._downloadZipBytes(zipFilename, zipBytes);
         emit(100, `Ready! Downloaded ${zipFilename} (${entries.length} files).`);
@@ -584,35 +667,38 @@
         await ensureDirPermission(dirHandle);
         await assertOnlyCicFiles(dirHandle);
 
-        if (target && target.allowAutoClean) {
-          emit(76, `Cleaning ${dirHandle.name || 'USB folder'}...`);
-          await cleanDirectoryHandle(dirHandle);
-        } else if (cleanStale) {
-          emit(78, 'Removing old CIC installer files...');
-          await clearStaleCicArtifactsInHandle(dirHandle);
-        }
-
-        emit(82, `Writing ${entries.length} files to ${dirHandle.name || 'USB folder'}...`);
-        for (let i = 0; i < entries.length; i++) {
-          await writeFileInHandle(dirHandle, entries[i].name, entries[i].data);
-          if (entries.length > 4 && i % 4 === 0) {
-            const pct = 82 + Math.round(((i + 1) / entries.length) * (verifyReadBack ? 10 : 16));
-            emit(pct, `Writing ${entries[i].name}...`);
+        const parts = startFilesLast(entries);
+        try {
+          if (target && target.allowAutoClean) {
+            emit(76, `Cleaning ${dirHandle.name || 'USB folder'}...`);
+            await cleanDirectoryHandle(dirHandle);
+          } else if (cleanStale) {
+            emit(78, 'Removing old CIC installer files...');
+            await clearStaleCicArtifactsInHandle(dirHandle);
           }
-        }
 
-        if (verifyReadBack) {
-          emit(94, 'Verifying written files (SHA-256 read-back)...');
-          for (const entry of entries) {
-            const expected = await cryptoApi.sha256Hex(entry.data);
-            const readBackBytes = await readFileFromHandle(dirHandle, entry.name);
-            const actual = await cryptoApi.sha256Hex(readBackBytes);
-            if (actual !== expected) {
-              throw new Error(
-                `USB read-back verification failed for ${entry.name}. Try a different USB stick.`
-              );
+          emit(82, `Writing ${entries.length} files to ${dirHandle.name || 'USB folder'}...`);
+          let done = 0;
+          for (const part of parts) {
+            for (const entry of part) {
+              await writeFileInHandle(dirHandle, entry.name, entry.data);
+              if (++done % 4 === 0) emit(82 + Math.round((done / entries.length) * 12), `Writing ${entry.name}...`);
+            }
+            if (!verifyReadBack) continue;
+            for (const entry of part) {
+              const expected = await cryptoApi.sha256Hex(entry.data);
+              const actual = await cryptoApi.sha256Hex(await readFileFromHandle(dirHandle, entry.name));
+              if (actual !== expected) {
+                throw new Error(`USB read-back verification failed for ${entry.name}. Try a different USB stick.`);
+              }
             }
           }
+          if (verifyReadBack) emit(97, 'Every file was read back and is correct.');
+        } catch (err) {
+          for (const entry of parts[1]) {
+            await removeFileInHandle(dirHandle, entry.name).catch(() => {}); // the stick may be gone
+          }
+          throw stickError(err);
         }
 
         const label = dirHandle.name || 'USB Drive';
@@ -634,6 +720,7 @@
     STALE_CIC_ARTIFACTS,
     FORBIDDEN_SYSTEM_MARKERS,
     assertSafeDownloadUrl,
+    findUrl,
     findPictureInCatalog,
     withChosenVersions,
     stripDownloadUrls,
