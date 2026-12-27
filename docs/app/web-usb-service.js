@@ -47,6 +47,12 @@
     'CAUNINSTALL.TXT',
   ];
 
+  // The only things "Clean" may delete. A browser cannot tell a USB stick from any other folder,
+  // so a folder with anything else in it is never cleaned or written to.
+  const CLEANABLE_ITEMS = new Set(
+    [...STALE_CIC_ARTIFACTS, 'CIC_COMPATIBILITY_REPORT.txt'].map((n) => n.toLowerCase())
+  );
+
   // Top-level directory names that strongly indicate a system drive, user home, or project repo
   const FORBIDDEN_SYSTEM_MARKERS = new Set([
     'windows',
@@ -79,6 +85,7 @@
     '.trashes',
     '.fseventsd',
     '.temporaryitems',
+    '.ds_store',
   ]);
 
   const PICTURE_TYPES = {
@@ -162,17 +169,23 @@
     };
   }
 
+  /** Files the operating system adds by itself ("._x" = macOS copies of file attributes). */
+  function isIgnoredItem(lower) {
+    return IGNORED_OS_VOLUME_ITEMS.has(lower) || lower.startsWith('._');
+  }
+
   async function inspectDirectoryHandle(dirHandle) {
     const visibleItems = [];
     const unsafeMarkers = [];
+    const foreignItems = [];
     for await (const [name] of dirHandle.entries()) {
       const lower = String(name || '').toLowerCase();
       if (FORBIDDEN_SYSTEM_MARKERS.has(lower)) {
         unsafeMarkers.push(name);
       }
-      if (!IGNORED_OS_VOLUME_ITEMS.has(lower)) {
-        visibleItems.push(name);
-      }
+      if (isIgnoredItem(lower)) continue;
+      visibleItems.push(name);
+      if (!CLEANABLE_ITEMS.has(lower)) foreignItems.push(name);
     }
     return {
       name: dirHandle.name || 'USB Drive',
@@ -181,7 +194,25 @@
       sampleItems: visibleItems.slice(0, 6),
       looksUnsafeSystemDir: unsafeMarkers.length > 0,
       unsafeMarkers: unsafeMarkers.slice(0, 4),
+      hasForeignItems: foreignItems.length > 0,
+      foreignItems: foreignItems.slice(0, 6),
     };
+  }
+
+  /** Throws unless the folder is empty or holds only files made by CIC Hub. */
+  async function assertOnlyCicFiles(dirHandle) {
+    const info = await inspectDirectoryHandle(dirHandle);
+    if (info.looksUnsafeSystemDir) {
+      throw new Error(
+        `Safety block: "${info.name}" looks like a system or personal folder (${info.unsafeMarkers.join(', ')}). Select your removable USB drive root instead.`
+      );
+    }
+    if (info.hasForeignItems) {
+      throw new Error(
+        `Safety block: "${info.name}" contains files that are not from CIC Hub (${info.foreignItems.join(', ')}). Nothing was deleted. Use an empty USB stick, or empty it yourself first.`
+      );
+    }
+    return info;
   }
 
   async function ensureDirPermission(dirHandle) {
@@ -208,16 +239,11 @@
 
   async function cleanDirectoryHandle(dirHandle) {
     await ensureDirPermission(dirHandle);
-    const info = await inspectDirectoryHandle(dirHandle);
-    if (info.looksUnsafeSystemDir) {
-      throw new Error(
-        `Safety block: "${info.name}" looks like a system or personal folder (${info.unsafeMarkers.join(', ')}). Select your removable USB drive root instead.`
-      );
-    }
-    for await (const [name] of dirHandle.entries()) {
-      const lower = String(name || '').toLowerCase();
-      if (IGNORED_OS_VOLUME_ITEMS.has(lower)) continue;
-      await removeDirectoryEntrySafe(dirHandle, name);
+    await assertOnlyCicFiles(dirHandle);
+    const names = [];
+    for await (const [name] of dirHandle.entries()) names.push(name);
+    for (const name of names) {
+      if (CLEANABLE_ITEMS.has(String(name).toLowerCase())) await removeDirectoryEntrySafe(dirHandle, name);
     }
     return true;
   }
@@ -556,6 +582,7 @@
           throw new Error('Select a USB folder first, or switch to Download ZIP mode.');
         }
         await ensureDirPermission(dirHandle);
+        await assertOnlyCicFiles(dirHandle);
 
         if (target && target.allowAutoClean) {
           emit(76, `Cleaning ${dirHandle.name || 'USB folder'}...`);
@@ -575,7 +602,7 @@
         }
 
         if (verifyReadBack) {
-          emit(94, 'Verifying written Flash files (SHA-256 read-back)...');
+          emit(94, 'Verifying written files (SHA-256 read-back)...');
           for (const entry of entries) {
             const expected = await cryptoApi.sha256Hex(entry.data);
             const readBackBytes = await readFileFromHandle(dirHandle, entry.name);
@@ -589,7 +616,7 @@
         }
 
         const label = dirHandle.name || 'USB Drive';
-        emit(100, `Ready! ${entries.length} files written and verified on ${label}.`);
+        emit(100, `Ready! ${entries.length} files written${verifyReadBack ? ' and verified' : ''} on ${label}.`);
         return {
           deliveryMode: 'usb',
           targetDir: label,

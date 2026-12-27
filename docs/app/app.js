@@ -478,7 +478,10 @@ function renderSidebarUsb() {
   } else if (drive.looksUnsafeSystemDir) {
     dot.className = 'dot warn';
     text.textContent = `${drive.deviceId} · Unsafe folder`;
-  } else if (!drive.isFat32) {
+  } else if (drive.hasForeignItems) {
+    dot.className = 'dot warn';
+    text.textContent = `${drive.deviceId} · Has other files`;
+  } else if (!state.isWeb && !drive.isFat32) {
     dot.className = 'dot warn';
     text.textContent = `${drive.deviceId} · ${drive.fileSystem}`;
   } else if (drive.isGpt) {
@@ -489,7 +492,7 @@ function renderSidebarUsb() {
     text.textContent = `${drive.deviceId} · ${drive.itemCount} items`;
   } else {
     dot.className = 'dot ok';
-    text.textContent = state.isWeb ? `${drive.deviceId} · Ready` : `${drive.deviceId} · FAT32`;
+    text.textContent = state.isWeb ? `${drive.deviceId} · Selected` : `${drive.deviceId} · FAT32`;
   }
 }
 
@@ -644,21 +647,23 @@ function renderUsbView() {
     } else {
       const statusText = drive.looksUnsafeSystemDir
         ? `Blocked (${drive.unsafeMarkers.join(', ')})`
-        : drive.isEmpty
-          ? 'Empty · Ready'
-          : `${drive.itemCount} item(s)`;
+        : drive.hasForeignItems
+          ? 'Blocked · Has other files'
+          : drive.isEmpty
+            ? 'Empty'
+            : `${drive.itemCount} item(s)`;
       const row = document.createElement('div');
       row.className = 'surface-row selected';
       row.innerHTML = `
         <div class="item-info">
           <div class="item-title">${esc(drive.deviceId)}</div>
-          <div class="item-meta">Direct USB folder · Ensure stick is formatted FAT32 (MBR)</div>
+          <div class="item-meta">The browser cannot check the format: make sure the stick is FAT32 (MBR)</div>
         </div>
-        <span class="mono-meta ${drive.looksUnsafeSystemDir ? 'warn' : drive.isEmpty ? 'ok' : ''}">${esc(statusText)}</span>
+        <span class="mono-meta ${drive.looksUnsafeSystemDir || drive.hasForeignItems ? 'warn' : drive.isEmpty ? 'ok' : ''}">${esc(statusText)}</span>
       `;
       listEl.appendChild(row);
     }
-    $('btnCleanUsb').disabled = !drive || drive.isEmpty || drive.looksUnsafeSystemDir || state.busy;
+    $('btnCleanUsb').disabled = !drive || drive.isEmpty || drive.looksUnsafeSystemDir || drive.hasForeignItems || state.busy;
     return;
   }
 
@@ -946,10 +951,12 @@ async function runWithStrictCleanGuard(actionFn) {
       return;
     }
 
-    if (drive.looksUnsafeSystemDir) {
+    if (drive.looksUnsafeSystemDir || drive.hasForeignItems) {
       openModal({
-        title: 'Unsafe Folder Selected',
-        bodyHtml: `<p><strong>${esc(drive.deviceId)}</strong> looks like a system or personal folder (${esc(drive.unsafeMarkers.join(', '))}). Choose your removable USB stick root instead, or download a ZIP.</p>`,
+        title: drive.looksUnsafeSystemDir ? 'Unsafe Folder Selected' : 'This Folder Has Other Files',
+        bodyHtml: !drive.looksUnsafeSystemDir
+          ? `<p><strong>${esc(drive.deviceId)}</strong> contains files that are not from CIC Hub: ${drive.foreignItems.map(esc).join(', ')}.</p><p>Nothing was changed. Use an empty USB stick, or move these files somewhere else first.</p>`
+          : `<p><strong>${esc(drive.deviceId)}</strong> looks like a system or personal folder (${esc(drive.unsafeMarkers.join(', '))}). Choose your removable USB stick root instead, or download a ZIP.</p>`,
         actions: [
           { label: 'Cancel', className: 'btn btn-ghost', onClick: closeModal },
           {
@@ -971,7 +978,7 @@ async function runWithStrictCleanGuard(actionFn) {
       const sample = drive.sampleItems.map(esc).join(', ');
       openModal({
         title: `Reset ${drive.deviceId} Before Installing`,
-        bodyHtml: `<p><strong>${esc(drive.deviceId)}</strong> currently has ${drive.itemCount} item(s): ${sample}.</p><p>Clean the folder completely before writing (recommended for CIC FAT32 MBR sticks), or download a ZIP instead.</p>`,
+        bodyHtml: `<p><strong>${esc(drive.deviceId)}</strong> already has CIC Hub files: ${sample}.</p><p>They are deleted before the new ones are written.</p>`,
         actions: [
           { label: 'Cancel', className: 'btn btn-ghost', onClick: closeModal },
           {
@@ -1182,7 +1189,7 @@ async function executeBuildFlash(target) {
       deliveryMode: res.deliveryMode || '',
       summary: isZip
         ? `Downloaded ${res.zipFilename} (${res.filesWritten} files including CAP/license.lic). Extract all files directly to the root of a clean FAT32 (MBR) USB stick, then plug into CIC glovebox port.`
-        : `Done (${res.filesWritten} files including CAP/license.lic verified). Safely eject USB and plug into CIC glovebox port.`,
+        : `Done (${res.filesWritten} files including CAP/license.lic, verified). Safely eject USB and plug into CIC glovebox port.`,
     });
   } catch (err) {
     const msg = cleanErr(err);

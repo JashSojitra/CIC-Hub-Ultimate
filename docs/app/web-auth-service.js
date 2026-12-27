@@ -136,6 +136,8 @@
       this.entitlements = null;
       this.cachedLicenseB64 = null;
       this.maintenance = null;
+      this.sharedWithTabs = false;
+      this.refreshing = null;
       this._loadSession();
     }
 
@@ -171,6 +173,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && parsed.refreshToken) {
           this.session = parsed;
+          this.sharedWithTabs = !fromSession;
           if (fromSession && !fromLocal) {
             this.rememberMe = false;
           }
@@ -188,10 +191,40 @@
       const payload = JSON.stringify(session);
       const target = this.rememberMe ? this.localStorageRef : this.sessionStorageRef;
       safeStorageSet(target, SESSION_STORAGE_KEY, payload);
+      this.sharedWithTabs = this.rememberMe && safeStorageGet(target, SESSION_STORAGE_KEY) === payload;
+    }
+
+    /**
+     * All tabs of a browser share the session in localStorage, and each refresh token works only once.
+     * Before a refresh, take over what another tab did: a newer token, a sign out or another account.
+     */
+    _syncWithOtherTabs() {
+      if (!this.sharedWithTabs) return;
+      let stored = null;
+      try {
+        stored = JSON.parse(safeStorageGet(this.localStorageRef, SESSION_STORAGE_KEY));
+      } catch {
+        // Unreadable: same as signed out
+      }
+      if (stored?.refreshToken && stored.refreshToken === this.session.refreshToken) return;
+      if (stored?.refreshToken && stored.user?.id === this.session.user?.id) {
+        this.session = stored;
+        return;
+      }
+      // Forget it in this tab only: the storage belongs to the other tab now
+      this.session = null;
+      this._forgetAccountData();
+      const err = new Error('You signed out or changed the account in another tab. Reload this page.');
+      err.status = 401;
+      throw err;
     }
 
     _clearLocalAuthState() {
-      this._saveSession(null);
+      if (this.session) this._saveSession(null); // no session here: the storage may belong to another tab
+      this._forgetAccountData();
+    }
+
+    _forgetAccountData() {
       this.entitlements = null;
       this.cachedLicenseB64 = null;
       if (typeof this.onSessionInvalidated === 'function') {
@@ -222,10 +255,32 @@
       if (!this.session || !this.session.refreshToken) {
         throw new Error('Not signed in.');
       }
+      if (this._tokenIsFresh()) return this.session.accessToken;
+      // One refresh at a time, in this tab and (Web Locks) in all tabs
+      this.refreshing =
+        this.refreshing ||
+        this._withTabLock(() => this._refreshToken()).finally(() => {
+          this.refreshing = null;
+        });
+      return await this.refreshing;
+    }
+
+    _tokenIsFresh() {
       const nowSec = Math.floor(Date.now() / 1000);
-      if (this.session.accessToken && this.session.expiresAt && this.session.expiresAt - nowSec > 60) {
-        return this.session.accessToken;
-      }
+      return Boolean(
+        this.session?.accessToken && this.session.expiresAt && this.session.expiresAt - nowSec > 60
+      );
+    }
+
+    async _withTabLock(fn) {
+      const locks = globalThis.navigator?.locks;
+      return locks && this.sharedWithTabs ? await locks.request('cichub_web_refresh', fn) : await fn();
+    }
+
+    async _refreshToken() {
+      if (!this.session) throw new Error('Not signed in.');
+      this._syncWithOtherTabs();
+      if (this._tokenIsFresh()) return this.session.accessToken;
       let refreshed;
       try {
         refreshed = await httpJson(

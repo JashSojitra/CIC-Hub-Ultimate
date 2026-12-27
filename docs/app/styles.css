@@ -2314,6 +2314,15 @@ body {
 }
 
 @media (max-width: 820px) {
+  /* The sidebar floats over the page here, so the page gets the whole width */
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-head-row {
+    flex-wrap: wrap;
+  }
+
   .mobile-menu-btn {
     display: inline-flex;
   }

@@ -61,8 +61,15 @@ Anything else:
       options.openUrl ||
       ((url) => {
         if (!win || typeof win.open !== 'function') return false;
-        const w = win.open(url, '_blank', 'noopener,noreferrer');
-        return Boolean(w);
+        // With 'noopener' the browser always answers null, even when the tab opened. Cut the link by hand instead.
+        const w = win.open(url, '_blank');
+        if (!w) return false;
+        try {
+          w.opener = null;
+        } catch {
+          // The tab is open anyway
+        }
+        return true;
       });
 
     let lastCatalogState = null;
@@ -296,10 +303,11 @@ Anything else:
               letter: 'WEB_USB',
               deviceId: info.name,
               label: 'Selected USB Folder',
-              fileSystem: 'FAT32 (verify)',
-              isFat32: true,
-              isGpt: false,
-              partitionStyle: 'USER_VERIFIED',
+              // A browser cannot read the file system or the partition table
+              fileSystem: 'UNKNOWN',
+              isFat32: null,
+              isGpt: null,
+              partitionStyle: 'UNKNOWN',
               sizeBytes: 0,
               isEmpty: info.isEmpty,
               itemCount: info.itemCount,
@@ -307,6 +315,8 @@ Anything else:
               canNativeFormatFat32: false,
               looksUnsafeSystemDir: info.looksUnsafeSystemDir,
               unsafeMarkers: info.unsafeMarkers,
+              hasForeignItems: info.hasForeignItems,
+              foreignItems: info.foreignItems,
               isWebHandle: true,
             },
           ];
@@ -403,7 +413,7 @@ Anything else:
           entries: assembled.entries,
           target: target || { mode: 'zip' },
           zipFilename: 'CIC-Step2-Custom-Apps.zip',
-          verifyReadBack: false,
+          verifyReadBack: true,
           cleanStale: true,
           onStep: emitProgress,
         });

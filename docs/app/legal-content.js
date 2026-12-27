@@ -45,7 +45,7 @@ window.CIC_LEGAL_DOCS = {
       <h4>3. Payment Processing</h4>
       <p>Card, Apple Pay, Google Pay, billing address, and tax details are processed exclusively by <strong>Polar.sh</strong> (Merchant of Record). CIC Hub never sees or stores payment card details.</p>
       <h4>4. Infrastructure &amp; Local Security</h4>
-      <p>Backend services run on <strong>Supabase</strong> (authentication, Postgres with strict Row Level Security, private signed downloads). On Windows, your local session is encrypted via Windows DPAPI (<code>safeStorage</code>). We never sell or share your data with advertisers.</p>
+      <p>Backend services run on <strong>Supabase</strong> (authentication, Postgres with strict Row Level Security, private signed downloads). On Windows, your local session is encrypted via Windows DPAPI (<code>safeStorage</code>). In the web app, your login session is kept in your browser&rsquo;s storage: until you sign out if &ldquo;Keep me signed in&rdquo; is on, otherwise until you close the tab. We never sell or share your data with advertisers.</p>
       <h4>5. Your GDPR Rights</h4>
       <p>You may request <strong>access</strong>, <strong>rectification</strong>, <strong>data export/portability</strong>, or <strong>erasure/deletion</strong> by emailing <code>tbogdane.co@gmail.com</code>. Minimal anti-fraud logs and statutory tax/invoice records managed by Polar.sh may be retained where legally required.</p>
     `,
