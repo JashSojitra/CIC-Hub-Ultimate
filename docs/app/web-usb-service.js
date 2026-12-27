@@ -95,6 +95,8 @@
     '.webp': 'image/webp',
   };
 
+  const PICTURE_CACHE = 'cichub_pictures_v1';
+
   // The car starts an installer only when it finds copie_scr.sh, and lists an app only when it finds app.meta.
   // They are written last, so a stick that was pulled out early does nothing in the car.
   const START_FILE = /^copie_scr\.sh$|(^|\/)app\.meta$/;
@@ -478,8 +480,27 @@
       }
     }
 
-    async fetchPictureObjectUrl(media, mime) {
+    /**
+     * The browser keeps the store pictures between visits, or every visit downloads all of them again. They are the same
+     * for everybody and carry their hash in the name. Apps and licenses are never kept.
+     */
+    async _pictureBytes(media) {
+      let cache = null;
+      try {
+        cache = await globalThis.caches.open(PICTURE_CACHE);
+        const kept = await cache.match(`/${media.filename}`);
+        const bytes = kept && new Uint8Array(await kept.arrayBuffer());
+        if (bytes && (await cryptoApi.sha256Hex(bytes)) === String(media.sha256).toLowerCase()) return bytes;
+      } catch {
+        // No storage here, for example in a private window
+      }
       const { bytes } = await this.fetchVerifiedBytes(media);
+      if (cache) await cache.put(`/${media.filename}`, new Response(bytes)).catch(() => {});
+      return bytes;
+    }
+
+    async fetchPictureObjectUrl(media, mime) {
+      const bytes = await this._pictureBytes(media);
       if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
         const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
         this.objectUrls.add(url);

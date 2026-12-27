@@ -54,8 +54,23 @@ body {
 
 /* The web app has My Garage, CIC Hub for Windows has one car per account */
 body:not(.is-web) .web-only,
-body.is-web .desktop-only {
+body.is-web .desktop-only,
+body:not(.zip-mode) .zip-only,
+body.zip-mode .no-zip {
   display: none !important;
+}
+
+.modal:focus {
+  outline: none;
+}
+
+/* Smaller text makes an iPhone zoom into the page at each field */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* Subtle Corner BETA Indicator */
