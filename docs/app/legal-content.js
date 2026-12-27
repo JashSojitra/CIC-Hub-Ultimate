@@ -1,15 +1,19 @@
 'use strict';
 
+// The version the customer read is saved with every purchase
+window.CIC_LEGAL_VERSION = '2026-12-27-v2';
+
 window.CIC_LEGAL_DOCS = {
   terms: {
     label: 'Terms',
     title: 'Terms of Service',
     html: `
-      <p><strong>Version:</strong> 2026-12-20-v1 &middot; <strong>Developer:</strong> TBE Dev (<code>tbogdane.co@gmail.com</code>)</p>
+      <p><strong>Version:</strong> 2026-12-27-v2 &middot; <strong>Developer:</strong> TBE Dev (<code>tbogdane.co@gmail.com</code>)</p>
       <h4>1. Personal Independent Project &amp; No Brand Affiliation</h4>
       <p><strong>CIC Hub</strong> and the <strong>Custom Apps</strong> ecosystem are an independent, personal aftermarket software project developed by an individual developer. This project has <strong>no affiliation, endorsement, partnership, or connection with any automotive brand or manufacturer</strong>.</p>
       <h4>2. Per-VIN Lifetime License &amp; Retrofitted Units</h4>
-      <p>Purchasing a license grants you a personal, non-exclusive, non-transferable lifetime license to use the cryptographically signed Flash plugin (<code>license.lic</code>) and TBE Dev Custom Apps on <strong>one (1) specific vehicle</strong> identified by your registered 17-character VIN. On <strong>retrofitted CIC headunits</strong>, the license verifies the VIN stored internally inside the CIC unit (if a retrofitted unit retains a donor VIN rather than your chassis VIN, you must enter the CIC unit&rsquo;s internal VIN). You are solely responsible for verifying the correct VIN before payment (1 account = 1 VIN). Reselling, sharing, redistributing, reverse-engineering, or bypassing the license mechanism is strictly prohibited.</p>
+      <p>Each license lets the cryptographically signed Flash plugin (<code>license.lic</code>) and TBE Dev Custom Apps, or the xDrive Switch add-on, be used for a lifetime on <strong>one (1) specific vehicle</strong>, identified by the 17-character VIN for which you activate the license. You can buy several Custom Apps licenses at once and add several vehicles to your account, also vehicles of your own customers. xDrive Switch is bought for one vehicle in your account that already has Custom Apps, and becomes active on it right after the payment. Unused licenses stay in your account, do not expire, and cannot be exchanged for money or moved to another account. <strong>Once a license is activated it stays on that VIN: the VIN cannot be changed and the license cannot be moved to another vehicle.</strong> On <strong>retrofitted CIC headunits</strong>, the license verifies the VIN stored internally inside the CIC unit (if a retrofitted unit retains a donor VIN rather than your chassis VIN, you must enter the CIC unit&rsquo;s internal VIN). You are solely responsible for verifying the correct VIN before activation.</p>
+      <p>If you activate a license for the vehicle of somebody else, you install the software, provide its updates and answer that person&rsquo;s questions yourself, and you tell them about these Terms before the installation. Sharing or selling an account, publishing or redistributing the files, reverse-engineering, or bypassing the license mechanism is strictly prohibited.</p>
       <h4>3. BETA Status, Compatibility &amp; OBD Prerequisites</h4>
       <p>This software is provided in <strong>BETA</strong> strictly for classic <strong>CIC Professional</strong> headunits (not CCC, NBT, or NBT EVO). Depending on vehicle model year, hardware, or firmware version, <strong>some features or apps may work only partially or may not work at all on certain vehicles</strong>. A free, read-only <strong>Compatibility Check</strong> USB test is available after creating an account — its output is purely indicative (it only reports whether OBD coding flags are active). Running Custom Apps requires <code>REMOTE_HMI</code> set to <code>aktiv</code> in the coding of the CIC, using your own OBD coding tool. <strong>If it is not active, Custom Apps may not appear or may fail to function.</strong></p>
       <h4>4. Safety &amp; Zero Liability</h4>
@@ -24,22 +28,22 @@ window.CIC_LEGAL_DOCS = {
     html: `
       <p>Payments, VAT/sales tax, and invoices are handled by our Merchant of Record, <strong>Polar.sh</strong>.</p>
       <h4>1. Immediate Personalized Digital Delivery &amp; Final Sale</h4>
-      <p>Once payment is confirmed, your unique Ed25519 license (<code>license.lic</code>) is immediately generated and cryptographically bound to your 17-character VIN. Once generation begins, <strong>purchases are final and non-refundable</strong> for change of mind, uncoded/missing OBD parameters, or entering an incorrect VIN (except where mandatory consumer law applies or for accidental duplicate payments). Double-check your VIN before completing checkout.</p>
+      <p>Once payment is confirmed, the Custom Apps licenses you bought are added to your account immediately, and xDrive Switch becomes active on the vehicle you bought it for. When you activate one, a unique Ed25519 license (<code>license.lic</code>) is generated and cryptographically bound to the 17-character VIN of that vehicle. <strong>Purchases are final and non-refundable</strong> for change of mind, unused licenses, uncoded/missing OBD parameters, or activating an incorrect VIN (except where mandatory consumer law applies or for accidental duplicate payments). Double-check the VIN before you activate a vehicle.</p>
       <h4>2. EU/UK 14-Day Right of Withdrawal Waiver</h4>
-      <p>Under Article 16(m) of the <strong>EU Consumer Rights Directive (2011/83/EU)</strong>, by ticking the pre-payment confirmation checkboxes before checkout, you expressly agree to immediate digital delivery of your personalized VIN-bound license and acknowledge that you <strong>waive your 14-day right of withdrawal</strong> once license generation begins.</p>
+      <p>Under Article 16(m) of the <strong>EU Consumer Rights Directive (2011/83/EU)</strong>, by ticking the pre-payment confirmation checkboxes before checkout, you expressly agree to the immediate digital delivery of the licenses to your account and acknowledge that you <strong>waive your 14-day right of withdrawal</strong> once they are delivered.</p>
       <h4>3. Polar.sh Terms, Support &amp; Statutory Rights</h4>
-      <p>All payments, invoices, refunds, and disputes are processed by <strong>Polar.sh</strong> as Merchant of Record in accordance with Polar&rsquo;s Terms of Service and mandatory consumer law. Any approved full refund or chargeback automatically deactivates the associated account and revokes server access. Made a typo in your VIN or need help? Email <code>tbogdane.co@gmail.com</code> before opening a payment dispute and we will help review your case.</p>
+      <p>All payments, invoices, refunds, and disputes are processed by <strong>Polar.sh</strong> as Merchant of Record in accordance with Polar&rsquo;s Terms of Service and mandatory consumer law. While a bank checks a disputed payment, its unused licenses wait and the account cannot buy more. When a payment is returned or charged back, its licenses are taken back. xDrive Switch is removed from its vehicle. If Custom Apps licenses were already used, activations and downloads of the account stop until it is settled. Need help? Email <code>tbogdane.co@gmail.com</code> before opening a payment dispute and we will help review your case.</p>
     `,
   },
   privacy: {
     label: 'Privacy (GDPR)',
     title: 'Privacy Policy (GDPR)',
     html: `
-      <p>We collect only the minimum data needed to run your account, issue your VIN-bound license, and prevent fraud.</p>
+      <p>We collect only the minimum data needed to run your account, issue your VIN-bound licenses, and prevent fraud.</p>
       <h4>1. Data Controller &amp; Legal Basis (GDPR)</h4>
       <p><strong>Data Controller:</strong> TBE Dev, independent individual developer based in Romania (EU), contact: <code>tbogdane.co@gmail.com</code>. Legal basis: <strong>Article 6(1)(b) GDPR</strong> (performance of a contract — account creation and VIN-bound license delivery) and <strong>Article 6(1)(f) GDPR</strong> (legitimate interest — anti-fraud protection and security audit logs).</p>
       <h4>2. Data Collected</h4>
-      <p><strong>Full name</strong>, <strong>email address</strong> (login, password reset, support), <strong>17-character vehicle VIN</strong> (strictly to sign your <code>license.lic</code>), consent timestamps, and basic license/order metadata (order ID, license ID, voucher usage).</p>
+      <p><strong>Full name</strong>, <strong>email address</strong> (login, password reset, support), and for each vehicle in your garage its <strong>model, year, engine and 17-character VIN</strong> (the VIN strictly to sign its <code>license.lic</code>), consent timestamps, and basic license/order metadata (order ID, license ID, voucher usage).</p>
       <p><strong>App Store likes:</strong> Likes in the App Store are optional. We store which apps you like with your account. Other license holders see only the number of likes, never your name, email or VIN. You can take a like back at any time.</p>
       <p><strong>Issues:</strong> An issue you send holds your car model, year, engine, your description and the Compatibility Check report, which can contain your VIN. Only you and the developer can read it. It is deleted together with your account, or earlier if you ask by email.</p>
       <h4>3. Payment Processing</h4>

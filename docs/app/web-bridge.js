@@ -1,21 +1,23 @@
 'use strict';
 
 /**
- * Web bridge implementing the exact `window.cicHub` contract from `src/main/preload.js`
- * so the shared renderer UI (`src/renderer/*`) runs 1:1 in any modern browser.
+ * Web bridge: the `window.cicHub` contract from `src/main/preload.js` for the shared renderer UI (`src/renderer/*`),
+ * plus My Garage (`garage`). On the web every catalog and every stick belongs to one car of the garage.
  *
  * Security notes:
  * - Signed Storage URLs and raw `license.lic` bytes stay inside this private closure
  *   and are never attached to `window`.
- * - Every paid build re-validates entitlements + fresh signed URLs live on the server.
+ * - Every build asks the server again what this car may download, and gets links that live for a minute.
  */
 (function initWebBridge(root, factory) {
   const authMod =
     typeof module === 'object' && module.exports ? require('./web-auth-service') : root && root.CicWebAuth;
+  const cryptoMod =
+    typeof module === 'object' && module.exports ? require('./web-crypto') : root && root.CicWebCrypto;
   const usbMod =
     typeof module === 'object' && module.exports ? require('./web-usb-service') : root && root.CicWebUsb;
 
-  const api = factory(authMod, usbMod);
+  const api = factory(authMod, usbMod, cryptoMod);
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   } else if (root && typeof root === 'object') {
@@ -27,7 +29,7 @@
     }
     root.cicHub = api.createWebCicHubBridge();
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function buildWebBridge(authMod, usbMod) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function buildWebBridge(authMod, usbMod, cryptoMod) {
   const APP_VERSION = '1.1.0';
   const SUPPORT_EMAIL = authMod.SUPPORT_EMAIL || 'tbogdane.co@gmail.com';
 
@@ -98,7 +100,7 @@ Anything else:
         return true;
       });
 
-    let lastCatalogState = null;
+    let shown = null; // { carId, catalog } of the store on the screen, with the links of its pictures
     let catalogRefreshPromise = null;
     const progressListeners = new Set();
 
@@ -125,7 +127,7 @@ Anything else:
       sessionStorageRef: options.sessionStorageRef,
       fetchImpl: options.fetchImpl,
       onSessionInvalidated: () => {
-        lastCatalogState = null;
+        shown = null;
         usbService.clearCache();
       },
     });
@@ -134,39 +136,44 @@ Anything else:
       return Boolean(win && typeof win.showDirectoryPicker === 'function');
     }
 
-    async function requireFreshPaidCatalog() {
-      if (!authService.isSignedIn()) {
-        throw new Error('Sign in to your CIC Hub account first.');
-      }
-      await authService.refreshEntitlements();
-      if (!authService.isPaid()) {
-        throw new Error('An active VIN license is required to download and install.');
-      }
-      const paidRes = await authService.fetchPaidCatalogAndLicense();
-      const filtered = filterPaidEcosystemCatalog(paidRes.catalog);
-      lastCatalogState = {
-        catalog: filtered,
-        license: paidRes.license,
-        source: 'online',
-        locked: false,
-      };
-      return lastCatalogState;
+    /** What this car may download right now. The server refuses everything else. */
+    async function downloadCatalog(carId) {
+      if (!authService.isSignedIn()) throw new Error('Sign in to your CIC Hub account first.');
+      const res = await authService.fetchCatalog(carId, { download: true });
+      return { catalog: filterPaidEcosystemCatalog(res.catalog), license: res.license };
     }
 
-    const freshUrl = async (filename) => usbMod.findUrl((await requireFreshPaidCatalog()).catalog, filename);
+    async function showCatalog(carId) {
+      const res = await authService.fetchCatalog(carId);
+      shown = { carId, catalog: filterPaidEcosystemCatalog(res.catalog) };
+    }
+
+    const freshUrl = (carId) => async (filename) => usbMod.findUrl((await downloadCatalog(carId)).catalog, filename);
+
+    /** Several cars, several files in the Downloads folder: each name says which car it is for. */
+    function zipName(carId, what) {
+      const car = authService.getCar(carId);
+      const model = String(car?.model || '').replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 20);
+      return ['CIC', model, car?.vin.slice(-7), what].filter(Boolean).join('-') + '.zip';
+    }
+
+    function openPayment(checkoutUrl) {
+      if (!isPolarCheckoutUrl(checkoutUrl)) throw new Error('Checkout URL is invalid.');
+      const opened = openUrlFn(checkoutUrl);
+      return { opened, popupBlocked: !opened, checkoutUrl };
+    }
 
     return {
       getAppInfo: async () => ({
         version: APP_VERSION,
         edition: 'paid-vin',
-        priceEur: 20,
         isPackaged: true,
         platform: 'web',
         isWeb: true,
         supportsDirectUsb: supportsDirectUsb(),
       }),
 
-      /* ---------- Auth & Billing ---------- */
+      /* ---------- Account ---------- */
       getRememberMe: () => authService.getRememberMe(),
       setRememberMe: (flag) => authService.setRememberMe(flag),
 
@@ -184,52 +191,24 @@ Anything else:
       signUp: async (payload) => authService.signUp(payload),
       signIn: async (payload) => authService.signIn(payload),
 
-      registerVin: async ({ vin, confirmVin, fullName }) => {
-        await authService.registerVin(vin, confirmVin, fullName);
-        return authService.getPublicState();
-      },
-
       resendConfirmation: async (email) => authService.resendConfirmation(email),
       resetPassword: async (email) => authService.resetPassword(email),
 
       signOut: async () => {
-        lastCatalogState = null;
+        shown = null;
         usbService.clearCache();
         return await authService.signOut();
       },
 
       refreshEntitlements: async () => authService.refreshEntitlements(),
 
-      openCheckout: async (consentPayload) => {
-        const res = await authService.createCheckout(consentPayload || {});
-        if (res.alreadyPaid) {
-          await authService.refreshEntitlements();
-          return { alreadyPaid: true, state: authService.getPublicState() };
-        }
-        if (!isPolarCheckoutUrl(res.checkoutUrl)) {
-          throw new Error('Checkout URL is invalid.');
-        }
-        const opened = openUrlFn(res.checkoutUrl);
-        return { opened, popupBlocked: !opened, checkoutUrl: res.checkoutUrl };
-      },
-
-      redeemVoucher: async (payload) => {
-        const code = typeof payload === 'string' ? payload : payload?.code;
-        const opts = typeof payload === 'object' && payload ? payload : {};
-        const res = await authService.redeemVoucher(code, opts);
-        if (res && res.unlocked) {
-          return { unlocked: true, kind: res.kind || 'free', state: authService.getPublicState() };
-        }
-        if (!isPolarCheckoutUrl(res?.checkoutUrl)) {
-          throw new Error('Voucher checkout URL is invalid.');
-        }
-        const opened = openUrlFn(res.checkoutUrl);
+      /* ---------- My Garage ---------- */
+      garage: async (action, payload) => {
+        const res = await authService.garage(String(action || ''), payload || {});
         return {
-          unlocked: false,
-          kind: 'discount',
-          opened,
-          popupBlocked: !opened,
-          checkoutUrl: res.checkoutUrl,
+          ...res,
+          ...(res.checkoutUrl ? openPayment(res.checkoutUrl) : {}),
+          state: authService.getPublicState(),
         };
       },
 
@@ -286,34 +265,25 @@ Anything else:
       },
 
       /* ---------- Paid Catalog & Community ---------- */
-      loadCatalog: async () => {
-        if (!authService.isConfigured() || !authService.isSignedIn() || !authService.isPaid()) {
-          lastCatalogState = { catalog: null, license: null, source: 'locked', locked: true };
-          return lastCatalogState;
-        }
-        const paidRes = await authService.fetchPaidCatalogAndLicense();
-        const filtered = filterPaidEcosystemCatalog(paidRes.catalog);
-        lastCatalogState = {
-          catalog: filtered,
-          license: paidRes.license,
-          source: 'online',
-          locked: false,
-        };
-        return usbMod.sanitizePaidCatalogForRenderer(lastCatalogState);
+      loadCatalog: async (carId) => {
+        await showCatalog(carId);
+        const car = authService.getCar(carId);
+        const active = Boolean(car?.customApps && !car.disabled);
+        return usbMod.sanitizePaidCatalogForRenderer({ catalog: shown.catalog, source: active ? 'online' : 'preview' });
       },
 
       getStorePicture: async (filename) => {
-        if (!authService.isPaid()) throw new Error('An active VIN license is required.');
         const load = async () => {
-          const found = usbMod.findPictureInCatalog(lastCatalogState?.catalog, String(filename || ''));
+          const found = usbMod.findPictureInCatalog(shown?.catalog, String(filename || ''));
           if (!found) throw new Error('Picture not found in the catalog.');
           return await usbService.fetchPictureObjectUrl(found.media, found.mime);
         };
         try {
           return await load();
-        } catch {
-          catalogRefreshPromise =
-            catalogRefreshPromise || requireFreshPaidCatalog().finally(() => (catalogRefreshPromise = null));
+        } catch (err) {
+          if (!shown) throw err;
+          // The links of the pictures live for an hour
+          catalogRefreshPromise = catalogRefreshPromise || showCatalog(shown.carId).finally(() => (catalogRefreshPromise = null));
           await catalogRefreshPromise;
           return await load();
         }
@@ -395,16 +365,16 @@ Anything else:
 
       downloadLastZip: async () => usbService.downloadLastZip(),
 
-      /* ---------- Paid Builders (Live Server-Gated) ---------- */
-      buildFlashCore: async ({ target } = {}) => {
-        const { catalog } = await requireFreshPaidCatalog();
-        const licenseBytes = authService.getCachedLicenseBytes();
-        if (!licenseBytes) {
+      /* ---------- Files for the stick of one car ---------- */
+      buildFlashCore: async ({ target, carId } = {}) => {
+        const { catalog, license } = await downloadCatalog(carId);
+        const licenseBytes = cryptoMod.base64ToBytes(license?.dataB64);
+        if (!licenseBytes.length) {
           throw new Error('Signed VIN license (license.lic) was not returned by the server.');
         }
         const assembled = await usbService.assembleSinglePackage({
           pkg: catalog.flashCore,
-          freshUrl,
+          freshUrl: freshUrl(carId),
           licenseBytes,
           requireLicense: true,
           requireCopieScr: true,
@@ -413,7 +383,7 @@ Anything else:
         const delivery = await usbService.deliverEntries({
           entries: assembled.entries,
           target: target || { mode: 'zip' },
-          zipFilename: 'CIC-Step1-Flash-Plugin.zip',
+          zipFilename: zipName(carId, 'Step1-Flash-Plugin'),
           verifyReadBack: true,
           cleanStale: true,
           onStep: emitProgress,
@@ -427,23 +397,23 @@ Anything else:
         };
       },
 
-      buildHddApps: async ({ selectedAppIds, versions, target } = {}) => {
-        const { catalog: latest } = await requireFreshPaidCatalog();
+      buildHddApps: async ({ selectedAppIds, versions, target, carId } = {}) => {
+        const { catalog: latest } = await downloadCatalog(carId);
         const unpaid = (latest.apps || []).find(
           (a) => a.needsPurchase && (selectedAppIds || []).includes(a.id)
         );
-        if (unpaid) throw new Error(`${unpaid.name} has to be bought first.`);
+        if (unpaid) throw new Error(`${unpaid.name} is not active on this car.`);
         const catalog = usbMod.withChosenVersions(latest, versions);
         const assembled = await usbService.assembleMultiAppHddPack({
           catalog,
           selectedAppIds,
-          freshUrl,
+          freshUrl: freshUrl(carId),
           onStep: emitProgress,
         });
         const delivery = await usbService.deliverEntries({
           entries: assembled.entries,
           target: target || { mode: 'zip' },
-          zipFilename: 'CIC-Step2-Custom-Apps.zip',
+          zipFilename: zipName(carId, 'Step2-Custom-Apps'),
           verifyReadBack: true,
           cleanStale: true,
           onStep: emitProgress,
@@ -455,15 +425,15 @@ Anything else:
         };
       },
 
-      buildStandalone: async ({ packageId, target } = {}) => {
-        const { catalog } = await requireFreshPaidCatalog();
+      buildStandalone: async ({ packageId, target, carId } = {}) => {
+        const { catalog } = await downloadCatalog(carId);
         const pkg = (catalog.maintenanceTools || []).find((p) => p.id === packageId);
         if (!pkg) {
           throw new Error(`Tool "${packageId}" not found in catalog.`);
         }
         const assembled = await usbService.assembleSinglePackage({
           pkg,
-          freshUrl,
+          freshUrl: freshUrl(carId),
           requireLicense: false,
           requireCopieScr: true,
           onStep: emitProgress,
@@ -472,7 +442,7 @@ Anything else:
         const delivery = await usbService.deliverEntries({
           entries: assembled.entries,
           target: target || { mode: 'zip' },
-          zipFilename: `CIC-${safeSlug}.zip`,
+          zipFilename: zipName(carId, safeSlug),
           verifyReadBack: true,
           cleanStale: true,
           onStep: emitProgress,
