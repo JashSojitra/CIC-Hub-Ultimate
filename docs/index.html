@@ -809,7 +809,7 @@
             </div>
           </div>
           <div class="callout-note">
-            <strong>OBD Coding &amp; Compatibility Check Note:</strong> The free Compatibility Check inside the app is <strong>purely indicative</strong> — it only checks whether the relevant OBD coding flags are currently enabled on your headunit. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> for Custom Apps to work — depending on vehicle and firmware version, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) set to <code>aktiv</code>. This can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
+            <strong>OBD Coding &amp; Compatibility Check Note:</strong> Custom Apps needs <code class="obd-param">REMOTE_HMI</code> set to <code>aktiv</code>. If the menu still does not appear after a restart and your CIC also has <code class="obd-param">A4A</code>, set that one too. <code class="obd-param">TERMINAL_UI</code> and <code class="obd-param">A4A_REMOTE_APPS</code> are not needed, and many 2009 and 2010 CICs do not have them. The free Compatibility Check inside the app only reads the codings, it cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in <code>0846A</code>, <code>0920E</code> or <code>0947B</code>, Custom Apps does not work on it yet, so please wait before you buy. Coding can be done very fast with common OBD coding tools like BimmerCode, Carly, NCS Expert, etc.
           </div>
         </div>
       </section>
@@ -876,7 +876,7 @@
           <div class="faq-list">
             <details class="faq-item">
               <summary>What does the free Compatibility Check actually test?</summary>
-              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. Its result is purely indicative — it only reports whether the OBD coding flags are currently enabled. At a minimum, <code class="obd-param">TERMINAL_UI</code> (HMI Terminal) must be coded to <code>aktiv</code> to work — depending on your vehicle and firmware, you need at least <code class="obd-param">TERMINAL_UI</code> or all 4 parameters (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>).</p>
+              <p>It is a 100% read-only USB test (zero Flash writes) available inside the desktop app after signing up. It reads the OBD codings of your headunit. The one that matters is <code class="obd-param">REMOTE_HMI</code>, which must be <code>aktiv</code>. It cannot tell yet if your CIC software version works. If the report shows an HMI Build ending in <code>0846A</code>, <code>0920E</code> or <code>0947B</code>, Custom Apps does not work on it yet, so please wait before you buy.</p>
             </details>
             <details class="faq-item">
               <summary>Which headunits and USB sticks are supported?</summary>
@@ -892,7 +892,7 @@
             </details>
             <details class="faq-item">
               <summary>Does it work on macOS? Do I need an OBD cable?</summary>
-              <p>The CIC Hub desktop app runs on <strong>Windows 10 / 11 (64-bit)</strong> only (macOS is not supported). To enable the OBD coding flags (<code class="obd-param">A4A_REMOTE_APPS</code>, <code class="obd-param">REMOTE_HMI</code>, <code class="obd-param">A4A</code>, <code class="obd-param">TERMINAL_UI</code>) if they are not already active on your headunit, you will need your own OBD adapter/coding tool (such as BimmerCode, Carly, NCS Expert, or ProTool).</p>
+              <p>The CIC Hub desktop app runs on <strong>Windows 10 / 11 (64-bit)</strong> only (macOS is not supported). To set <code class="obd-param">REMOTE_HMI</code> to <code>aktiv</code>, if it is not active on your headunit yet, you will need your own OBD adapter/coding tool (such as BimmerCode, Carly, NCS Expert, or ProTool).</p>
             </details>
             <details class="faq-item">
               <summary>Windows shows &ldquo;Windows protected your PC&rdquo; — is it safe?</summary>
