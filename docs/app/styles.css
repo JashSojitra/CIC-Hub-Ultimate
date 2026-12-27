@@ -52,6 +52,12 @@ body {
   display: none !important;
 }
 
+/* The web app has My Garage, CIC Hub for Windows has one car per account */
+body:not(.is-web) .web-only,
+body.is-web .desktop-only {
+  display: none !important;
+}
+
 /* Subtle Corner BETA Indicator */
 .beta-corner {
   position: fixed;
@@ -754,9 +760,13 @@ body {
   padding: 24px;
 }
 
+/* A long window scrolls inside, its buttons stay in sight */
 .modal {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 440px;
+  max-height: 100%;
   background: #181a1f;
   border: 1px solid var(--hairline-strong);
   border-radius: 12px;
@@ -791,6 +801,7 @@ body {
 
 .modal-body {
   padding: 4px 20px 20px;
+  overflow-y: auto;
   font-size: 13.5px;
   color: var(--text-secondary);
   display: flex;
@@ -2205,6 +2216,313 @@ body {
   color: var(--ok);
 }
 
+/* ---------- My Garage (web) ---------- */
+/* The pages of the open car stay together, below the rest of the menu */
+.nav-car,
+body.is-web .nav-btn:is([data-view='flash'], [data-view='store'], [data-view='xdrive'], [data-view='usb'], [data-view='issues']) {
+  order: 1;
+}
+
+.nav-car {
+  margin-top: 14px;
+  padding: 12px 12px 6px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-car-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.garage-start {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.garage-steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.garage-steps li {
+  counter-increment: step;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.garage-steps li::before {
+  content: counter(step);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.garage-steps strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.license-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.license-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.license-tile > strong {
+  min-width: 26px;
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.license-tile > strong.none {
+  color: var(--text-muted);
+}
+
+.garage-search,
+.car-form-row input {
+  width: 100%;
+}
+
+.garage-search {
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+.garage-search:focus {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.car-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.car-list > .garage-empty {
+  grid-column: 1 / -1;
+}
+
+/* One car: its state, its name, its facts, then what it has and what it can get */
+.car-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px 20px;
+}
+
+.car-card > .btn {
+  margin-top: auto;
+}
+
+.car-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.car-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.car-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.car-state.ok::before {
+  background: var(--ok);
+}
+
+.car-state.warn::before {
+  background: var(--warn);
+}
+
+.car-state.err::before {
+  background: var(--err);
+}
+
+.car-links {
+  display: flex;
+  gap: 14px;
+}
+
+.car-name {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.car-engine {
+  margin-top: 3px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.car-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.car-vin {
+  letter-spacing: 0.03em;
+  user-select: text;
+}
+
+.car-licenses {
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.car-license {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 0;
+}
+
+.car-license + .car-license {
+  border-top: 1px solid var(--hairline);
+}
+
+.car-license .item-info {
+  flex: 1;
+}
+
+.car-license.waits {
+  opacity: 0.55;
+}
+
+.car-license-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.car-license.on .car-license-mark {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #06210d;
+}
+
+/* Safari does not take these colors on its own lists */
+:is(.feedback-form, .issue-form) select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%) right 17px center / 5px 5px no-repeat,
+    linear-gradient(-45deg, transparent 50%, var(--text-secondary) 50%) right 12px center / 5px 5px no-repeat,
+    var(--bg);
+  color-scheme: dark;
+}
+
+.garage-empty {
+  padding: 34px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.car-form-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+
+.activate-car {
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+}
+
+.activate-vin {
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pack-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pack-grid.one {
+  grid-template-columns: 1fr;
+}
+
+.pack-price {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
 /* ---------- Web App Additions & Mobile Responsive Layout ---------- */
 .web-remember-row {
   display: flex;
@@ -2335,11 +2653,11 @@ body {
     z-index: 45;
     transform: translateX(-100%);
     transition: transform 0.2s ease;
-    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.5);
   }
 
   .sidebar.open {
     transform: translateX(0);
+    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.5);
   }
 
   .top-bar {
@@ -2362,7 +2680,31 @@ body {
   }
 
   .web-mode-grid,
-  .issue-car {
+  .issue-car,
+  .choice-grid {
     grid-template-columns: 1fr;
+  }
+
+  .garage-steps,
+  .pack-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .welcome-support-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pack-grid.one,
+  .car-list {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .activate-vin {
+    font-size: 14.5px;
   }
 }

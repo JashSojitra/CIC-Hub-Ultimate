@@ -679,6 +679,37 @@ code {
   color: var(--text-secondary);
 }
 
+.pack-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.pack-row > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 10px;
+}
+
+.pack-row span {
+  font-size: 18px;
+}
+
+.pack-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 560px) {
+  .pack-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .check-list {
   list-style: none;
   display: grid;

@@ -1,9 +1,9 @@
 # CIC Hub Ultimate
 
-Windows desktop utility & USB installer for classic **CIC** infotainment systems — crafted by an independent developer (**TBE Dev**).
+Custom apps & USB installer for classic **CIC** infotainment systems — crafted by an independent developer (**TBE Dev**).
 
 > **Website & Legal:** https://tbogdane.github.io/CIC-Hub-Ultimate/  
-> **Download Latest Windows App:** https://github.com/TBogdanE/CIC-Hub-Ultimate/releases  
+> **Open CIC Hub:** https://tbogdane.github.io/CIC-Hub-Ultimate/app/  
 > **Support:** tbogdane.co@gmail.com
 
 > [!IMPORTANT]
@@ -13,7 +13,7 @@ Windows desktop utility & USB installer for classic **CIC** infotainment systems
 
 ## What It Includes
 
-- **Clean Windows USB Builder:** detects removable USB drives, formats safely to **FAT32 (MBR)**, verifies SHA-256 checksums on every package, and protects system drives.
+- **Clean USB Builder in your browser:** writes a FAT32 (MBR) stick directly in Chrome, Edge or Brave on a computer, or gives you a ready-to-copy ZIP in any browser, and verifies SHA-256 checksums on every package.
 - **Flash Plugin + VIN-Bound License:** cryptographically signed (`Ed25519`) per-VIN license (`license.lic`) issued automatically upon purchase.
 - **TBE Dev Custom Apps Suite (HDD-only installs & updates — zero Flash writes after Step 1):**
   - **Live Cockpit** 1.5 *(Beta)*: Speed, RPM, temperatures, fuel, range and trip data live on the CIC screen, in two looks: Standard and Sport.
@@ -30,34 +30,37 @@ Windows desktop utility & USB installer for classic **CIC** infotainment systems
   - **xDrive Switch** *(Alpha; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
   - **Fuel Log** *(Alpha)*: Keeps your refuellings and works out consumption and cost. Exports to USB.
   - **Driving Log** *(Alpha)*: Records your trips in the background, with speed, RPM and temperatures. Exports to USB.
-- **Free Read-Only Compatibility Check:** available inside the desktop app after creating an account (indicative check for OBD coding flags; zero Flash writes).
+- **Free Read-Only Compatibility Check:** available inside CIC Hub after creating an account (indicative check for OBD coding flags; zero Flash writes).
 - **Clean Stock Uninstall Tool:** removes both Flash plugin/license and HDD runtime/apps completely, restoring stock behavior.
 
 ---
 
 ## Pricing & Licensing
 
-- **One-Time Lifetime License: €20 + tax** *(1 Vehicle VIN)*
+- **One-Time Lifetime License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €80, 10 for €150, + tax.
+- **xDrive Switch: €6 + tax** for each car that has Custom Apps.
 - Ongoing updates & fixes to included apps — **free forever**.
 - Payments, VAT/sales tax, and invoices are handled securely by **Polar.sh** (Merchant of Record).
-- 1 account = 1 registered 17-character VIN.
+- One account holds several cars. A license stays on the 17-character VIN for which you activate it.
 
 ---
 
 ## Quick Start
 
-1. Download the latest **CIC Hub** Windows release from [**Releases**](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
-2. Create an account, confirm your email, and enter your 17-character VIN carefully.
+1. Open [**CIC Hub**](https://tbogdane.github.io/CIC-Hub-Ultimate/app/) in your browser.
+2. Create an account, confirm your email, open **My Garage** and add your car. Enter its 17-character VIN carefully.
 3. Review the **How To** section inside the app (OBD coding prerequisites & FAT32 MBR USB guide).
 4. **Before you buy:**
    - Run the free read-only **Compatibility Check** USB test inside the app. It shows if `REMOTE_HMI` is already coded.
    - If `REMOTE_HMI` is not `aktiv`, code it before you buy. Many cars need it, or the apps will not show in the menu. You can ignore `TERMINAL_UI` and `A4A`.
    - Older CIC software: if the last part of HMI Build in the report starts with 08 or 09 (for example `0846A`, `0920E`, `0947B`), Custom Apps may not work yet, even with the coding. We are working on it, so please wait before you buy.
    - If you buy without coding `REMOTE_HMI` and the apps do not show in the menu, we do not give a refund.
-5. Unlock your license via **Polar.sh** and make the Flash stick. Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
+5. Buy a license via **Polar.sh**, activate it on your car and make the Flash stick. Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
 6. Make the apps stick in the App Store. In the car choose **Custom Apps > Manage Apps > Install all**, then restart the CIC.
 
-Already have Custom Apps? Install the latest CIC Hub, then do steps 5 and 6 again. The update is free with your license.
+Already have Custom Apps? Open CIC Hub, make the Flash stick and the apps stick again. The update is free with your license.
+
+Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
 
 ---
 

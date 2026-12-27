@@ -70,6 +70,12 @@ function openIssueForm() {
     <option value="${ISSUE_OTHER}">Installation or something else</option>
     ${getEcosystemApps().map((a) => `<option value="${esc(a.id)}">${esc(appName(a))}</option>`).join('')}`;
   setGateMessage('issuesMsg', '');
+  const car = openCar(); // web: the car whose store is open
+  if (car) {
+    $('issueModel').value = car.model;
+    $('issueYear').value = car.year || '';
+    $('issueEngine').value = car.engine;
+  }
   $('issueForm').classList.remove('hidden');
   $('btnNewIssue').classList.add('hidden');
   $('issueApp').focus();

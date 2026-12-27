@@ -48,8 +48,9 @@ const state = {
     termsVersion: '2026-12-20-v1',
     supportEmail: DEFAULT_SUPPORT_EMAIL,
   },
-  view: 'welcome', // 'welcome' | 'buy' | 'flash' | 'store' | 'usb' | 'help' | 'contact'
+  view: 'welcome', // 'welcome' | 'buy' | 'flash' | 'store' | 'usb' | 'help' | 'contact' | 'garage' | 'licenses'
   isWeb: false,
+  carId: '', // web: the car of My Garage whose store is open
   supportsDirectUsb: false,
   targetMode: 'usb', // 'usb' | 'folder' | 'zip'
   drives: [],
@@ -110,6 +111,11 @@ function vinDoubt(vin) {
   }
   if (!GROUP_VIN_RE.test(vin)) return 'It does not begin like the VIN of a car with a CIC.';
   return '';
+}
+
+/** Windows: the account has its license. Web: the store of a car is open. */
+function storeIsOpen() {
+  return Boolean(state.auth.signedIn && (state.isWeb ? state.carId : state.auth.hasPaid));
 }
 
 function getSelectedDrive() {
@@ -242,7 +248,7 @@ function setAuthMode(mode) {
   $('tabSignIn').classList.toggle('active', mode === 'signin');
   $('tabSignUp').classList.toggle('active', mode === 'signup');
   if ($('signUpNameWrap')) $('signUpNameWrap').classList.toggle('hidden', mode !== 'signup');
-  $('vinFields').classList.toggle('hidden', mode !== 'signup');
+  $('vinFields').classList.toggle('hidden', mode !== 'signup' || state.isWeb); // web: cars are added in My Garage
   $('btnAuthSubmit').textContent = mode === 'signup' ? 'Create Account' : 'Sign In';
   $('btnForgotPassword').classList.toggle('hidden', mode !== 'signin');
   if ($('btnResendConfirm')) $('btnResendConfirm').classList.toggle('hidden', mode !== 'signin');
@@ -284,11 +290,11 @@ function renderAuthGateOrShell() {
   }
 
   const signedIn = Boolean(state.auth && state.auth.signedIn);
-  const hasVin = Boolean(signedIn && state.auth.vin);
-  const paid = Boolean(signedIn && hasVin && state.auth.hasPaid);
-
   // Without an answer from the server nothing is known about the VIN: never ask for it again then
   const unknown = signedIn && !state.auth.accountLoaded;
+  const hasVin = Boolean(signedIn && (state.isWeb ? !unknown : state.auth.vin));
+  const paid = Boolean(signedIn && hasVin && state.auth.hasPaid);
+
   $('authGate').classList.toggle('hidden', signedIn);
   $('offlineGate').classList.toggle('hidden', !unknown);
   $('vinGate').classList.toggle('hidden', !signedIn || hasVin || unknown);
@@ -315,6 +321,8 @@ function renderAuthGateOrShell() {
     }
     return { ready: false, paid: false };
   }
+
+  if (state.isWeb) return renderGarageShell();
 
   // Toggle sidebar visibility based on server-verified license status:
   // - Unpaid: Welcome + Buy License + How To + Help & Support
@@ -440,7 +448,7 @@ async function checkAppUpdateInBackground() {
       state.auth.maintenanceMessage = '';
       state.auth = await window.cicHub.getAuthState();
       renderAll();
-      if (state.auth.signedIn && state.auth.hasPaid) {
+      if (storeIsOpen()) {
         await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
       }
     }
@@ -471,7 +479,9 @@ function closeMobileMenu() {
 function switchView(name) {
   closeMobileMenu();
   const paid = Boolean(state.auth && state.auth.hasPaid);
-  if (!paid && PAID_ONLY_VIEWS.has(name)) {
+  if (state.isWeb) {
+    state.view = garageView(name);
+  } else if (!paid && PAID_ONLY_VIEWS.has(name)) {
     state.view = 'buy';
   } else if (paid && name === 'buy') {
     state.view = 'welcome';
@@ -615,7 +625,7 @@ function renderPlannedApps(catalog) {
 
 function updateStoreActionBar() {
   const n = state.selectedEcosystemIds.size;
-  const show = (state.view === 'store' || state.view === 'xdrive') && state.auth.hasPaid && n > 0;
+  const show = (state.view === 'store' || state.view === 'xdrive') && storeIsOpen() && n > 0;
   $('storeActionBar').classList.toggle('hidden', !show);
   if (show) {
     $('storeSelectedCount').textContent = `${n} ${n === 1 ? 'app' : 'apps'} selected`;
@@ -788,7 +798,7 @@ function renderAll() {
 
 /* ---------- Paywall Guard ---------- */
 function requirePaidGate() {
-  if (state.auth.hasPaid) return true;
+  if (storeIsOpen()) return true;
   switchView('buy');
   return false;
 }
@@ -856,6 +866,10 @@ async function syncIfSignedOutError(err, msg) {
     state.catalogState = null;
     state.selectedEcosystemIds.clear();
     resetStore();
+    if (!state.auth.signedIn) {
+      resetGarage();
+      if (state.isWeb) closeModal(); // the reason is shown on the Sign In page
+    }
     renderAll();
     if (!state.auth.signedIn && msg) {
       setAuthMessage(msg);
@@ -1236,9 +1250,9 @@ function finishBuild({ ok, targetDir, summary, errorMsg, deliveryMode = '' }) {
 }
 
 async function executeBuildFlash(target) {
-  beginBuild('Installing VIN-Licensed Flash Plugin');
+  beginBuild(`Installing VIN-Licensed Flash Plugin${forCar()}`);
   try {
-    const res = await window.cicHub.buildFlashCore({ target });
+    const res = await window.cicHub.buildFlashCore({ target, ...carOfStick() });
     await refreshUsbDrives();
     const isZip = res.deliveryMode === 'zip';
     finishBuild({
@@ -1259,12 +1273,13 @@ async function executeBuildFlash(target) {
 async function executeInstallEcosystem(target) {
   const ids = [...state.selectedEcosystemIds];
   if (ids.length === 0) return;
-  beginBuild(`Installing ${ids.length} ${ids.length === 1 ? 'App' : 'Apps'}`);
+  beginBuild(`Installing ${ids.length} ${ids.length === 1 ? 'App' : 'Apps'}${forCar()}`);
   try {
     const res = await window.cicHub.buildHddApps({
       selectedAppIds: ids,
       versions: selectedVersions(),
       target,
+      ...carOfStick(),
     });
     await refreshUsbDrives();
     const isZip = res.deliveryMode === 'zip';
@@ -1284,9 +1299,9 @@ async function executeInstallEcosystem(target) {
 }
 
 async function executeBuildStandalone(pkg, target) {
-  beginBuild(`Preparing ${pkg.name}`);
+  beginBuild(`Preparing ${pkg.name}${forCar()}`);
   try {
-    const res = await window.cicHub.buildStandalone({ packageId: pkg.id, target });
+    const res = await window.cicHub.buildStandalone({ packageId: pkg.id, target, ...carOfStick() });
     await refreshUsbDrives();
     const isZip = res.deliveryMode === 'zip';
     finishBuild({
@@ -1508,19 +1523,23 @@ async function openCompatibilityCheckModal() {
 
 /* ---------- Data Sync & Events ---------- */
 async function loadCatalogAndRender() {
-  if (!state.auth.signedIn || !state.auth.hasPaid) {
+  if (!storeIsOpen()) {
     state.catalogState = null;
     renderAll();
     return;
   }
+  const carId = state.carId;
   try {
-    state.catalogState = await window.cicHub.loadCatalog();
+    const catalogState = await window.cicHub.loadCatalog(carId);
+    if (state.carId !== carId) return; // another car was opened in the meantime
+    state.catalogState = catalogState;
     forgetFailedPictures();
     renderAll();
     renderAppPage();
     if (state.view === 'issues') loadIssues();
     loadCommunity(); // likes appear when they arrive
   } catch (err) {
+    if (state.carId !== carId) return;
     const msg = cleanErr(err);
     await syncIfSignedOutError(err, msg);
     showError('Catalog Error', msg);
@@ -1531,7 +1550,7 @@ async function refreshAuthAndCatalog(showUnpaidHint = false) {
   setGateMessage('payGateMessage', '');
   try {
     state.auth = await window.cicHub.refreshEntitlements();
-    if (state.auth.signedIn && state.auth.hasPaid) {
+    if (storeIsOpen()) {
       await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
     } else {
       state.catalogState = null;
@@ -1546,7 +1565,7 @@ async function refreshAuthAndCatalog(showUnpaidHint = false) {
   } catch (err) {
     const msg = cleanErr(err);
     await syncIfSignedOutError(err, msg);
-    if (state.auth.signedIn && !state.auth.hasPaid) {
+    if (state.auth.signedIn && !state.isWeb && !state.auth.hasPaid) {
       setGateMessage('payGateMessage', msg);
     } else if (state.auth.signedIn) {
       showError('Account Sync Failed', msg);
@@ -1556,6 +1575,7 @@ async function refreshAuthAndCatalog(showUnpaidHint = false) {
 
 /** Back from the browser after a payment: the license shows up without another click. */
 async function checkPaymentOnReturn() {
+  if (state.isWeb) return checkGaragePayment();
   if (!state.paying || state.busy || !state.auth.signedIn || state.auth.hasPaid) return;
   try {
     const auth = await window.cicHub.refreshEntitlements();
@@ -1579,6 +1599,7 @@ async function checkPaymentOnReturn() {
 
 async function handleSignOut() {
   state.paying = false;
+  resetGarage();
   state.auth = await window.cicHub.signOut();
   state.catalogState = null;
   state.selectedEcosystemIds.clear();
@@ -1596,6 +1617,7 @@ async function handleSignOut() {
 function wireEvents() {
   wireStoreEvents();
   wireIssueEvents();
+  wireGarageEvents();
   $('btnProposeApp').addEventListener('click', async () => {
     try {
       await window.cicHub.emailAppProposal();
@@ -1624,7 +1646,7 @@ function wireEvents() {
         if (fullName.length < 2) {
           throw new Error('Enter your full name (at least 2 characters).');
         }
-        if (!VIN17_RE.test(vin)) {
+        if (!state.isWeb && !VIN17_RE.test(vin)) {
           throw new Error('VIN must be 17 characters (A-Z excluding I, O, Q, and digits 0-9).');
         }
         if (vin !== confirmVin) {
@@ -1646,7 +1668,7 @@ function wireEvents() {
         state.auth = await window.cicHub.signIn({ email, password, rememberMe });
       }
       state.view = 'welcome';
-      if (state.auth.signedIn && state.auth.hasPaid) {
+      if (storeIsOpen()) {
         await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
       } else {
         renderAll();
@@ -1723,7 +1745,7 @@ function wireEvents() {
       state.auth = await window.cicHub.getAuthState();
       renderAll();
       if (!state.auth.signedIn) setAuthMessage(state.auth.accountError);
-      if (state.auth.signedIn && state.auth.hasPaid) {
+      if (storeIsOpen()) {
         await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
       }
     } finally {
@@ -2024,7 +2046,7 @@ function wireEvents() {
         state.auth = await window.cicHub.getAuthState();
         renderAll();
         await checkAppUpdateInBackground();
-        if (!state.auth.maintenanceMode && state.auth.signedIn && state.auth.hasPaid) {
+        if (!state.auth.maintenanceMode && storeIsOpen()) {
           await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
         }
       } finally {
@@ -2064,7 +2086,7 @@ async function init() {
   renderAll();
   if (!state.auth.signedIn && state.auth.configured) setAuthMessage(state.auth.accountError);
   checkAppUpdateInBackground();
-  if (state.auth.signedIn && state.auth.hasPaid) {
+  if (storeIsOpen()) {
     await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
   }
 }

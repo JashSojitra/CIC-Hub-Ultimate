@@ -170,7 +170,7 @@ function renderAppCard(app) {
       <div class="app-card-title">
         <button type="button" class="app-card-name">${esc(name)}</button>
         ${CHANNEL_LABEL[channel] ? `<span class="channel-pill ${channel}">${CHANNEL_LABEL[channel]}</span>` : ''}
-        ${app.needsPurchase ? '<span class="channel-pill">ADD-ON</span>' : ''}
+        ${app.needsPurchase && !app.needsLicense ? '<span class="channel-pill">ADD-ON</span>' : ''}
       </div>
       <p class="app-card-desc">${esc(app.description)}</p>
       <div class="app-card-foot">
@@ -182,7 +182,7 @@ function renderAppCard(app) {
         }
         ${
           app.needsPurchase
-            ? `<button type="button" class="btn btn-sm btn-primary" data-act="buy"${canBuy(app) ? '' : ' disabled'}>${buyLabel(app)}</button>`
+            ? `<button type="button" class="btn btn-sm ${app.needsLicense ? 'btn-ghost' : 'btn-primary'}" data-act="buy"${canBuy(app) ? '' : ' disabled'}>${buyLabel(app)}</button>`
             : `<button type="button" class="btn btn-sm ${selected ? 'btn-ghost' : 'btn-primary'}" data-act="add">${selected ? 'Remove' : 'Add'}</button>`
         }
       </div>
@@ -268,14 +268,19 @@ function confirmAlphaApps(onYes) {
 
 /* ---------- Paid add-ons ---------- */
 function canBuy(app) {
-  return Boolean(app.onSale && app.priceEur);
+  return state.isWeb ? canUnlock(app) : Boolean(app.onSale && app.priceEur);
 }
 
 function buyLabel(app) {
+  if (state.isWeb) return unlockLabel(app);
   return canBuy(app) ? `Buy €${Number(app.priceEur)} + tax` : 'Not on sale yet';
 }
 
 function openBuyDialog(app) {
+  if (state.isWeb) {
+    unlockApp(app); // licenses are bought once and used per car (garage.js)
+    return;
+  }
   if (!canBuy(app)) return;
   const name = appName(app);
   openModal({
@@ -410,9 +415,9 @@ function closeAppPage() {
 
 /** Menu entry and view of xDrive Switch. Both follow the catalog of the server. */
 function renderXdriveView() {
-  const paid = Boolean(state.auth && state.auth.hasPaid);
+  const paid = storeIsOpen();
   const inStore = Boolean(findApp(XDRIVE_ID));
-  $('navXdrive').classList.toggle('hidden', paid && !inStore);
+  $('navXdrive').classList.toggle('hidden', (paid || state.isWeb) && !inStore);
   if (state.view === 'xdrive' && paid && !inStore) {
     state.view = 'store'; // taken out of the store, or the store did not load
     applyActiveViewClasses();

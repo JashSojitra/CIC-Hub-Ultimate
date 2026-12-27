@@ -2,25 +2,20 @@
 
 /**
  * Browser-native AuthService for CIC Hub Web App.
- * Talks directly to the same Supabase Auth + 8 Edge Functions as the Electron app
- * (zero backend changes required) with "Keep me signed in" (localStorage vs sessionStorage).
+ * The login, and the calls to the Edge Functions: garage (cars, licenses, payments), get-catalog, app-community and
+ * get-compat-check. "Keep me signed in" = localStorage instead of sessionStorage.
  */
 (function initWebAuthService(root, factory) {
-  const cryptoApi =
-    typeof module === 'object' && module.exports
-      ? require('./web-crypto')
-      : root && root.CicWebCrypto;
-  const api = factory(cryptoApi);
+  const api = factory();
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   }
   if (root && typeof root === 'object') {
     root.CicWebAuth = api;
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function buildWebAuth(cryptoApi) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function buildWebAuth() {
   const DEFAULT_SUPABASE_URL = 'https://uuvxofdjzbltyxcyqukg.supabase.co';
   const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_Y3rjPj9SvvuefxTOyYnfKQ_yQM4xLhB';
-  const DEFAULT_TERMS_VERSION = '2026-12-20-v1';
   const SUPPORT_EMAIL = 'tbogdane.co@gmail.com';
 
   const SESSION_STORAGE_KEY = 'cichub_web_session_v1';
@@ -36,6 +31,8 @@
     'issue_report',
     'issue_create',
   ]);
+
+  const GARAGE_ACTIONS = new Set(['save_car', 'delete_car', 'checkout', 'activate', 'voucher']);
 
   function sanitizeFullName(raw) {
     return String(raw || '')
@@ -123,8 +120,8 @@
   }
 
   /**
-   * Someone who signs up again before confirming the mail gets a new mail, but the server keeps the password and the
-   * VIN of the first time. Both dates are the server's, so a wrong clock on this computer does not matter.
+   * Someone who signs up again before confirming the mail gets a new mail, but the server keeps the password of the
+   * first time. Both dates are the server's, so a wrong clock on this computer does not matter.
    */
   function isRepeatedSignUp(user) {
     const between = Date.parse(user?.confirmation_sent_at) - Date.parse(user?.created_at);
@@ -150,12 +147,10 @@
       this.rememberMe = safeStorageGet(this.localStorageRef, REMEMBER_STORAGE_KEY) !== '0';
       this.session = null;
       this.entitlements = null;
-      this.cachedLicenseB64 = null;
       this.maintenance = null;
       this.sharedWithTabs = false;
       this.refreshing = null;
       this.accountError = ''; // why the account could not be loaded, or why the session ended
-      this.lastSignUp = null; // { email, vin, name } typed since the page was opened
       this._loadSession();
     }
 
@@ -244,7 +239,6 @@
 
     _forgetAccountData() {
       this.entitlements = null;
-      this.cachedLicenseB64 = null;
       if (typeof this.onSessionInvalidated === 'function') {
         try {
           this.onSessionInvalidated();
@@ -331,7 +325,7 @@
       return this.session.accessToken;
     }
 
-    async signUp({ fullName, email, password, vin, confirmVin, rememberMe }) {
+    async signUp({ fullName, email, password, rememberMe }) {
       this._requireConfigured();
       if (typeof rememberMe === 'boolean') this.setRememberMe(rememberMe);
 
@@ -346,20 +340,13 @@
       if (!password || String(password).length < 8) {
         throw new Error('Password must be at least 8 characters.');
       }
-      const cleanVin = cryptoApi.normalizeVin17(vin);
-      const cleanConfirm = cryptoApi.normalizeVin17(confirmVin);
-      if (cleanVin !== cleanConfirm) {
-        throw new Error('VIN and Confirm VIN do not match.');
-      }
-
-      this.lastSignUp = { email: cleanEmail, vin: cleanVin, name: cleanName };
       const res = await httpJson(this.fetchImpl, `${this.supabaseUrl}/auth/v1/signup`, {
         method: 'POST',
         headers: this._authHeaders(),
         body: {
           email: cleanEmail,
           password,
-          data: { full_name: cleanName, pending_vin: cleanVin },
+          data: { full_name: cleanName },
         },
       });
 
@@ -375,7 +362,6 @@
           expiresAt: Math.floor(Date.now() / 1000) + Number(res.expires_in || 3600),
           user: res.user,
         });
-        await this.registerVin(cleanVin, cleanConfirm, cleanName);
         await this.refreshEntitlements();
         return { needsEmailConfirmation: false, state: this.getPublicState() };
       }
@@ -384,7 +370,6 @@
         needsEmailConfirmation: true,
         signedUpBefore: isRepeatedSignUp(res),
         email: cleanEmail,
-        pendingVin: cleanVin,
         state: this.getPublicState(),
       };
     }
@@ -425,47 +410,8 @@
         user: res.user,
       });
 
-      const typed = this.lastSignUp?.email === cleanEmail ? this.lastSignUp : null; // newer than what the server kept
-      const pendingVin = typed?.vin || res.user?.user_metadata?.pending_vin;
-      const pendingName = typed?.name || res.user?.user_metadata?.full_name;
       await this.refreshEntitlements();
-      if (!this.entitlements?.profile?.vin && pendingVin) {
-        try {
-          await this.registerVin(pendingVin, pendingVin, pendingName);
-          await this.refreshEntitlements();
-        } catch {
-          // User can also enter/confirm Name + VIN in the UI
-        }
-      }
-
       return this.getPublicState();
-    }
-
-    async registerVin(vin, confirmVin, fullName = '') {
-      const cleanVin = cryptoApi.normalizeVin17(vin);
-      const cleanConfirm = cryptoApi.normalizeVin17(confirmVin);
-      if (cleanVin !== cleanConfirm) {
-        throw new Error('VIN and Confirm VIN do not match.');
-      }
-      const cleanName = sanitizeFullName(
-        fullName ||
-          this.entitlements?.profile?.fullName ||
-          this.entitlements?.user?.fullName ||
-          this.session?.user?.user_metadata?.full_name
-      );
-      const token = await this.ensureValidToken();
-      try {
-        const res = await httpJson(this.fetchImpl, `${this.supabaseUrl}/functions/v1/register-vin`, {
-          method: 'POST',
-          headers: this._authHeaders(token),
-          body: { vin: cleanVin, confirmVin: cleanConfirm, fullName: cleanName },
-        });
-        await this.refreshEntitlements();
-        return res;
-      } catch (err) {
-        this._handlePossibleAccountDisabled(err);
-        throw err;
-      }
     }
 
     async resetPassword(email) {
@@ -505,14 +451,7 @@
       }
       try {
         const token = await this.ensureValidToken();
-        this.entitlements = await httpJson(
-          this.fetchImpl,
-          `${this.supabaseUrl}/functions/v1/get-entitlements`,
-          {
-            method: 'GET',
-            headers: this._authHeaders(token),
-          }
-        );
+        this.entitlements = await this._callGarage(token, 'state');
         this.maintenance = null;
         this.accountError = '';
       } catch (err) {
@@ -536,84 +475,40 @@
       return this.getPublicState();
     }
 
-    async createCheckout({
-      acceptedTerms = false,
-      acceptedWaiver = false,
-      termsVersion = '',
-      appId = '',
-    } = {}) {
-      if (!acceptedTerms || !acceptedWaiver) {
-        throw new Error(
-          'Accept the Terms of Service, Privacy Policy, and 14-day digital delivery waiver first.'
-        );
-      }
+    _callGarage(token, action, payload = {}) {
+      return httpJson(this.fetchImpl, `${this.supabaseUrl}/functions/v1/garage`, {
+        method: 'POST',
+        headers: this._authHeaders(token),
+        body: { ...payload, action },
+      });
+    }
+
+    /** Changes something in My Garage. The answer of the server, and the garage read again. */
+    async garage(action, payload = {}) {
+      if (!GARAGE_ACTIONS.has(action)) throw new Error('Unknown garage action.');
       const token = await this.ensureValidToken();
+      let result;
       try {
-        return await httpJson(this.fetchImpl, `${this.supabaseUrl}/functions/v1/create-checkout`, {
-          method: 'POST',
-          headers: this._authHeaders(token),
-          body: {
-            acceptedTerms: true,
-            acceptedWaiver: true,
-            termsVersion:
-              termsVersion || this.entitlements?.settings?.termsVersion || DEFAULT_TERMS_VERSION,
-            ...(appId ? { appId: String(appId) } : {}),
-          },
-        });
+        result = await this._callGarage(token, action, payload);
       } catch (err) {
         this._handlePossibleAccountDisabled(err);
         throw err;
       }
+      await this.refreshEntitlements();
+      return result;
     }
 
-    async redeemVoucher(code, { acceptedTerms = true, acceptedWaiver = false, termsVersion = '' } = {}) {
-      const cleanCode = String(code || '').trim().toUpperCase();
-      if (!/^[A-Z0-9_-]{4,48}$/.test(cleanCode)) {
-        throw new Error('Enter a valid voucher code.');
-      }
+    /** The store of one car. Links and the license come only with `download`, and only for what the car has. */
+    async fetchCatalog(carId, { download = false } = {}) {
       const token = await this.ensureValidToken();
       try {
-        const res = await httpJson(this.fetchImpl, `${this.supabaseUrl}/functions/v1/redeem-voucher`, {
-          method: 'POST',
-          headers: this._authHeaders(token),
-          body: {
-            code: cleanCode,
-            acceptedTerms: Boolean(acceptedTerms),
-            acceptedWaiver: Boolean(acceptedWaiver),
-            termsVersion:
-              termsVersion || this.entitlements?.settings?.termsVersion || DEFAULT_TERMS_VERSION,
-          },
-        });
-        if (res && res.unlocked) {
-          await this.refreshEntitlements();
-        }
-        return res;
-      } catch (err) {
-        this._handlePossibleAccountDisabled(err);
-        throw err;
-      }
-    }
-
-    async fetchPaidCatalogAndLicense() {
-      const token = await this.ensureValidToken();
-      try {
-        const res = await httpJson(
+        return await httpJson(
           this.fetchImpl,
-          `${this.supabaseUrl}/functions/v1/get-catalog?client=2`,
-          {
-            method: 'GET',
-            headers: this._authHeaders(token),
-          }
+          `${this.supabaseUrl}/functions/v1/get-catalog?client=2&car=${encodeURIComponent(carId)}${download ? '&download=1' : ''}`,
+          { method: 'GET', headers: this._authHeaders(token) }
         );
-        if (res?.license?.dataB64) {
-          this.cachedLicenseB64 = res.license.dataB64;
-        }
-        return res;
       } catch (err) {
         this._handlePossibleAccountDisabled(err);
-        if (err.status === 403) {
-          this.cachedLicenseB64 = null;
-        }
         throw err;
       }
     }
@@ -667,41 +562,24 @@
       };
     }
 
-    getCachedLicenseBytes() {
-      if (!this.cachedLicenseB64) return null;
-      return cryptoApi.base64ToBytes(this.cachedLicenseB64);
-    }
-
     isSignedIn() {
       return Boolean(this.session && this.session.refreshToken);
     }
 
-    isPaid() {
-      return Boolean(this.entitlements?.profile?.hasPaid && this.entitlements?.profile?.isActive !== false);
+    getCar(carId) {
+      return this.entitlements?.garage?.cars.find((c) => c.id === carId) || null;
     }
 
     getPublicState() {
       return {
         configured: this.isConfigured(),
         signedIn: this.isSignedIn(),
-        accountLoaded: Boolean(this.entitlements),
+        accountLoaded: Boolean(this.entitlements?.garage),
         accountError: this.accountError,
         rememberMe: this.getRememberMe(),
-        fullName:
-          this.entitlements?.profile?.fullName ||
-          this.entitlements?.user?.fullName ||
-          this.session?.user?.user_metadata?.full_name ||
-          '',
+        fullName: this.entitlements?.user?.fullName || this.session?.user?.user_metadata?.full_name || '',
         email: this.entitlements?.user?.email || this.session?.user?.email || null,
-        vin: this.entitlements?.profile?.vin || null,
-        vinMasked: this.entitlements?.profile?.vinMasked || null,
-        isActive: this.entitlements?.profile?.isActive !== false,
-        hasPaid: this.isPaid(),
-        licenseId: this.entitlements?.profile?.licenseId || null,
-        licenseIssuedAt: this.entitlements?.profile?.licenseIssuedAt || null,
-        vinAlreadyLicensedElsewhere: Boolean(this.entitlements?.profile?.vinAlreadyLicensedElsewhere),
-        priceEur: Number(this.entitlements?.settings?.priceEur || 20),
-        termsVersion: this.entitlements?.settings?.termsVersion || DEFAULT_TERMS_VERSION,
+        garage: this.entitlements?.garage || null,
         supportEmail: this.entitlements?.settings?.supportEmail || SUPPORT_EMAIL,
         maintenanceMode: Boolean(this.maintenance && this.maintenance.enabled),
         maintenanceMessage: (this.maintenance && this.maintenance.message) || '',
@@ -713,7 +591,6 @@
     WebAuthService,
     DEFAULT_SUPABASE_URL,
     DEFAULT_SUPABASE_ANON_KEY,
-    DEFAULT_TERMS_VERSION,
     SUPPORT_EMAIL,
     SESSION_STORAGE_KEY,
     REMEMBER_STORAGE_KEY,
