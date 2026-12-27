@@ -389,7 +389,7 @@ Anything else:
 
       formatUsbFat32: async () => {
         throw new Error(
-          'Web browsers cannot format USB drives. Format your USB stick as FAT32 (MBR) using Windows, Rufus, or macOS Disk Utility, or use the CIC Hub Windows app.'
+          'Web browsers cannot format USB drives. Format your USB stick as FAT32 (MBR) using Windows, Rufus, or macOS Disk Utility.'
         );
       },
 

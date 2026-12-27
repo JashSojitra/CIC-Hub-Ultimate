@@ -625,6 +625,12 @@ function updateStoreActionBar() {
   }
 }
 
+/** The steps from Prepare USB, folded, for the windows that ask for a stick. Web only. */
+function fat32Help() {
+  return `<p><strong>Format the stick yourself first:</strong> the browser cannot do it.</p>
+    <details class="web-fat32-guide">${$('webFat32Guide').innerHTML}</details>`;
+}
+
 function noDriveText() {
   return state.usbError
     ? `Windows did not give the list of USB drives. Click Rescan, or export to a folder and copy what is inside it to an empty FAT32 stick. (${state.usbError.slice(0, 200)})`
@@ -988,8 +994,8 @@ async function runWithStrictCleanGuard(actionFn) {
       openModal({
         title: 'Choose How to Deliver Files',
         bodyHtml: state.supportsDirectUsb
-          ? `<p>Select your clean <strong>FAT32 (MBR)</strong> USB stick folder to write directly with SHA-256 read-back verification, or download a ready-to-copy ZIP archive.</p>`
-          : `<p>Download a verified ready-to-copy ZIP archive and extract its contents directly to the root of a clean <strong>FAT32 (MBR)</strong> USB stick.</p>`,
+          ? `<p>Select your clean <strong>FAT32 (MBR)</strong> USB stick folder to write directly with SHA-256 read-back verification, or download a ready-to-copy ZIP archive.</p>${fat32Help()}`
+          : `<p>Download a verified ready-to-copy ZIP archive and extract its contents directly to the root of a clean <strong>FAT32 (MBR)</strong> USB stick.</p>${fat32Help()}`,
         actions,
       });
       return;
@@ -1204,6 +1210,7 @@ function finishBuild({ ok, targetDir, summary, errorMsg, deliveryMode = '' }) {
         againBtn.textContent = 'Download ZIP Again';
         againBtn.addEventListener('click', () => window.cicHub.downloadLastZip());
         actionsEl.appendChild(againBtn);
+        $('modalBody').insertAdjacentHTML('beforeend', fat32Help());
       }
     } else {
       const openBtn = document.createElement('button');
@@ -1393,6 +1400,7 @@ async function openCompatibilityCheckModal() {
             <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. <code>TERMINAL_UI</code> and <code>A4A_REMOTE_APPS</code> are not needed, and many 2009 and 2010 CICs do not have them.</div>
           </div>
           <p class="item-meta">Use a clean <strong>FAT32 (MBR)</strong> USB stick (zero Flash writes — read-only test).</p>
+          ${fat32Help()}
         </div>
       `,
       actions: webActions,
@@ -1430,7 +1438,7 @@ async function openCompatibilityCheckModal() {
           </div>
           ${cc.description ? `<div class="compat-meta-desc">${esc(cc.description)}</div>` : ''}
           ${cc.instructions ? `<div class="compat-meta-instr"><strong>How to run:</strong> ${esc(cc.instructions)}</div>` : ''}
-          <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. <code>TERMINAL_UI</code> and <code>A4A_REMOTE_APPS</code> are not needed, and many 2009 and 2010 CICs do not have them.</div>
+          <div class="compat-meta-instr" style="margin-top:8px;"><strong>Note:</strong> The coding that matters is <code>REMOTE_HMI</code>, it must be <code>aktiv</code>. You can ignore <code>TERMINAL_UI</code> and <code>A4A</code>.</div>
         </div>
         <div class="compat-drive-head">
           <span>Select USB Drive (Read-Only Test — 0 Flash Writes)</span>
