@@ -109,10 +109,26 @@
       if (err && err.name === 'AbortError') {
         throw new Error('Network request timed out. Check your internet connection.');
       }
+      // The browser never says why it could not connect, only "Failed to fetch" (TypeError)
+      if (err instanceof TypeError) {
+        throw new Error(
+          'CIC Hub could not connect to its server. Check your internet connection, VPN and ad blocker, or try another network, such as your phone\'s hotspot.',
+          { cause: err }
+        );
+      }
       throw err;
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  /**
+   * Someone who signs up again before confirming the mail gets a new mail, but the server keeps the password and the
+   * VIN of the first time. Both dates are the server's, so a wrong clock on this computer does not matter.
+   */
+  function isRepeatedSignUp(user) {
+    const between = Date.parse(user?.confirmation_sent_at) - Date.parse(user?.created_at);
+    return between > 30000;
   }
 
   class WebAuthService {
@@ -138,6 +154,8 @@
       this.maintenance = null;
       this.sharedWithTabs = false;
       this.refreshing = null;
+      this.accountError = ''; // why the account could not be loaded, or why the session ended
+      this.lastSignUp = null; // { email, vin, name } typed since the page was opened
       this._loadSession();
     }
 
@@ -281,6 +299,7 @@
       if (!this.session) throw new Error('Not signed in.');
       this._syncWithOtherTabs();
       if (this._tokenIsFresh()) return this.session.accessToken;
+      const before = this.session;
       let refreshed;
       try {
         refreshed = await httpJson(
@@ -293,6 +312,7 @@
           }
         );
       } catch (err) {
+        if (this.session !== before) throw new Error('Not signed in.');
         if (err.status === 400 || err.status === 401 || err.status === 403) {
           this._clearLocalAuthState();
           const expired = new Error('Session expired or account deactivated. Please sign in again.');
@@ -301,6 +321,7 @@
         }
         throw err;
       }
+      if (this.session !== before) throw new Error('Not signed in.'); // signed out in the meantime
       this._saveSession({
         accessToken: refreshed.access_token,
         refreshToken: refreshed.refresh_token || this.session.refreshToken,
@@ -331,6 +352,7 @@
         throw new Error('VIN and Confirm VIN do not match.');
       }
 
+      this.lastSignUp = { email: cleanEmail, vin: cleanVin, name: cleanName };
       const res = await httpJson(this.fetchImpl, `${this.supabaseUrl}/auth/v1/signup`, {
         method: 'POST',
         headers: this._authHeaders(),
@@ -360,6 +382,7 @@
 
       return {
         needsEmailConfirmation: true,
+        signedUpBefore: isRepeatedSignUp(res),
         email: cleanEmail,
         pendingVin: cleanVin,
         state: this.getPublicState(),
@@ -402,8 +425,9 @@
         user: res.user,
       });
 
-      const pendingVin = res.user?.user_metadata?.pending_vin;
-      const pendingName = res.user?.user_metadata?.full_name;
+      const typed = this.lastSignUp?.email === cleanEmail ? this.lastSignUp : null; // newer than what the server kept
+      const pendingVin = typed?.vin || res.user?.user_metadata?.pending_vin;
+      const pendingName = typed?.name || res.user?.user_metadata?.full_name;
       await this.refreshEntitlements();
       if (!this.entitlements?.profile?.vin && pendingVin) {
         try {
@@ -461,7 +485,7 @@
     async signOut() {
       if (this.isConfigured() && this.session?.accessToken) {
         try {
-          await httpJson(this.fetchImpl, `${this.supabaseUrl}/auth/v1/logout`, {
+          await httpJson(this.fetchImpl, `${this.supabaseUrl}/auth/v1/logout?scope=local`, {
             method: 'POST',
             headers: this._authHeaders(this.session.accessToken),
           });
@@ -470,6 +494,7 @@
         }
       }
       this._clearLocalAuthState();
+      this.accountError = '';
       return this.getPublicState();
     }
 
@@ -489,7 +514,9 @@
           }
         );
         this.maintenance = null;
+        this.accountError = '';
       } catch (err) {
+        this.accountError = err.message;
         if (err.status === 503 && err.code === 'MAINTENANCE_MODE') {
           this.maintenance = {
             enabled: true,
@@ -657,6 +684,8 @@
       return {
         configured: this.isConfigured(),
         signedIn: this.isSignedIn(),
+        accountLoaded: Boolean(this.entitlements),
+        accountError: this.accountError,
         rememberMe: this.getRememberMe(),
         fullName:
           this.entitlements?.profile?.fullName ||

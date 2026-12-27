@@ -153,6 +153,8 @@ Anything else:
       return lastCatalogState;
     }
 
+    const freshUrl = async (filename) => usbMod.findUrl((await requireFreshPaidCatalog()).catalog, filename);
+
     return {
       getAppInfo: async () => ({
         version: APP_VERSION,
@@ -263,6 +265,7 @@ Anything else:
         }
         const assembled = await usbService.assembleSinglePackage({
           pkg: res.compatibilityCheck,
+          freshUrl: async () => (await authService.fetchPublicCompatibilityCheck()).compatibilityCheck?.url,
           requireLicense: false,
           requireCopieScr: false,
           onStep: emitProgress,
@@ -401,6 +404,7 @@ Anything else:
         }
         const assembled = await usbService.assembleSinglePackage({
           pkg: catalog.flashCore,
+          freshUrl,
           licenseBytes,
           requireLicense: true,
           requireCopieScr: true,
@@ -433,6 +437,7 @@ Anything else:
         const assembled = await usbService.assembleMultiAppHddPack({
           catalog,
           selectedAppIds,
+          freshUrl,
           onStep: emitProgress,
         });
         const delivery = await usbService.deliverEntries({
@@ -458,6 +463,7 @@ Anything else:
         }
         const assembled = await usbService.assembleSinglePackage({
           pkg,
+          freshUrl,
           requireLicense: false,
           requireCopieScr: true,
           onStep: emitProgress,

@@ -1,6 +1,8 @@
 'use strict';
 
 const VIN17_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
+// How the VINs of the cars with a CIC begin, all factories of the group
+const GROUP_VIN_RE = /^(WB[A-Z0-9]|WMW|WAP|SCA|98M|WZ1|4US|5U[MX]|5YM|3M[FW]|X4X|LB[EV]|MMF|MHH|PM[1A]|NC0|AA[0-9V])/;
 const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/tbogdane';
 const DISCORD_URL = 'https://discord.gg/xWkzRBvE9';
 const DEFAULT_SUPPORT_EMAIL = 'tbogdane.co@gmail.com';
@@ -32,6 +34,8 @@ const state = {
   auth: {
     configured: false,
     signedIn: false,
+    accountLoaded: false,
+    accountError: '',
     fullName: '',
     email: null,
     vin: null,
@@ -57,6 +61,7 @@ const state = {
   appRelease: null,
   selectedEcosystemIds: new Set(),
   busy: false,
+  paying: false, // a payment page was opened and the license is not here yet
 };
 
 const $ = (id) => document.getElementById(id);
@@ -89,6 +94,22 @@ function esc(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+/** A VIN as people copy it from papers, with spaces or dashes. */
+function cleanVin(text) {
+  return String(text || '').toUpperCase().replace(/[\s-]+/g, '');
+}
+
+/** What looks wrong in a VIN with the right length, or ''. Only a question: the customer decides. */
+function vinDoubt(vin) {
+  if (!vin || !VIN17_RE.test(vin)) return '';
+  // The two forms the Flash plugin knows
+  if (!/([A-Z][A-Z0-9]|0[A-Z])\d{5}$/.test(vin)) {
+    return `A VIN of these cars ends in two letters, or a letter and a digit, and 5 digits. Yours ends in ${vin.slice(-7)}.`;
+  }
+  if (!GROUP_VIN_RE.test(vin)) return 'It does not begin like the VIN of a car with a CIC.';
+  return '';
 }
 
 function getSelectedDrive() {
@@ -256,6 +277,7 @@ function renderAuthGateOrShell() {
         'CIC Hub is temporarily offline for scheduled maintenance. Please try again shortly.';
     }
     $('authGate').classList.add('hidden');
+    $('offlineGate').classList.add('hidden');
     $('vinGate').classList.add('hidden');
     $('appShell').classList.add('hidden');
     return { ready: false, paid: false };
@@ -265,8 +287,11 @@ function renderAuthGateOrShell() {
   const hasVin = Boolean(signedIn && state.auth.vin);
   const paid = Boolean(signedIn && hasVin && state.auth.hasPaid);
 
+  // Without an answer from the server nothing is known about the VIN: never ask for it again then
+  const unknown = signedIn && !state.auth.accountLoaded;
   $('authGate').classList.toggle('hidden', signedIn);
-  $('vinGate').classList.toggle('hidden', !signedIn || hasVin);
+  $('offlineGate').classList.toggle('hidden', !unknown);
+  $('vinGate').classList.toggle('hidden', !signedIn || hasVin || unknown);
   $('appShell').classList.toggle('hidden', !signedIn || !hasVin);
 
   if (!signedIn) {
@@ -275,6 +300,11 @@ function renderAuthGateOrShell() {
         'Backend not configured yet. Set CICHUB_SUPABASE_URL & CICHUB_SUPABASE_ANON_KEY (see BACKEND-SETUP.md).'
       );
     }
+    return { ready: false, paid: false };
+  }
+
+  if (unknown) {
+    setGateMessage('offlineGateMessage', state.auth.accountError);
     return { ready: false, paid: false };
   }
 
@@ -335,6 +365,11 @@ function renderAuthGateOrShell() {
       setGateMessage(
         'buyVinWarning',
         'Notice: this VIN already has an active license on another account. Make sure you are not paying twice for the same vehicle.'
+      );
+    } else if (!paid && vinDoubt(state.auth.vin)) {
+      setGateMessage(
+        'buyVinWarning',
+        `Check your VIN before you pay. ${vinDoubt(state.auth.vin)} The license works only in the car with this VIN and it can't be changed after payment.`
       );
     } else {
       setGateMessage('buyVinWarning', '');
@@ -590,6 +625,12 @@ function updateStoreActionBar() {
   }
 }
 
+function noDriveText() {
+  return state.usbError
+    ? `Windows did not give the list of USB drives. Click Rescan, or export to a folder and copy what is inside it to an empty FAT32 stick. (${state.usbError.slice(0, 200)})`
+    : 'No removable USB drive detected. Plug in a USB stick and click Rescan. If your stick is not listed, export to a folder and copy what is inside it to the empty FAT32 stick.';
+}
+
 function renderUsbView() {
   const listEl = $('usbList');
   listEl.innerHTML = '';
@@ -670,7 +711,7 @@ function renderUsbView() {
   if (state.drives.length === 0) {
     const row = document.createElement('div');
     row.className = 'surface-row';
-    row.innerHTML = `<div class="item-meta">No removable USB drive detected. Plug in a USB stick and click Rescan.</div>`;
+    row.innerHTML = `<div class="item-meta">${esc(noDriveText())}</div>`;
     listEl.appendChild(row);
   } else {
     for (const d of state.drives) {
@@ -788,6 +829,7 @@ async function startCheckoutFlow() {
         await refreshAuthAndCatalog(true);
       },
     });
+    state.paying = true;
     openModal({
       title: 'Complete Payment in Browser',
       bodyHtml: `<p>${res.popupBlocked ? 'Your browser blocked the automatic popup. Click <strong>Open Polar.sh Checkout</strong> below' : 'Polar.sh checkout opened in a new tab'} for <strong>VIN ${esc(state.auth.vin || '—')}</strong>. Once payment completes, click <strong>Check License Status</strong> below.</p>`,
@@ -819,8 +861,10 @@ async function syncIfSignedOutError(err, msg) {
 async function refreshUsbDrives() {
   try {
     state.drives = await window.cicHub.listUsbDrives();
-  } catch {
+    state.usbError = '';
+  } catch (err) {
     state.drives = [];
+    state.usbError = cleanErr(err);
   }
   if (state.drives.length > 0 && !state.drives.some((d) => d.letter === state.selectedDriveLetter)) {
     state.selectedDriveLetter = state.drives[0].letter;
@@ -1022,7 +1066,7 @@ async function runWithStrictCleanGuard(actionFn) {
   if (!drive) {
     openModal({
       title: 'No USB Drive Detected',
-      bodyHtml: `<p>Plug in a removable USB stick, or choose a local folder instead.</p>`,
+      bodyHtml: `<p>${esc(noDriveText())}</p>`,
       actions: [
         {
           label: 'Export to Folder',
@@ -1136,6 +1180,13 @@ function appendProgress({ pct, message }, cls = '') {
   }
 }
 
+/** What to do between the PC and the car. */
+function stickReady(target) {
+  return target.mode === 'folder'
+    ? 'Copy what is inside this folder, not the folder itself, to an empty FAT32 stick.'
+    : 'Eject the stick on the computer before you pull it out.';
+}
+
 function finishBuild({ ok, targetDir, summary, errorMsg, deliveryMode = '' }) {
   state.busy = false;
   modalLocked = false;
@@ -1189,7 +1240,7 @@ async function executeBuildFlash(target) {
       deliveryMode: res.deliveryMode || '',
       summary: isZip
         ? `Downloaded ${res.zipFilename} (${res.filesWritten} files including CAP/license.lic). Extract all files directly to the root of a clean FAT32 (MBR) USB stick, then plug into CIC glovebox port.`
-        : `Done (${res.filesWritten} files including CAP/license.lic, verified). Safely eject USB and plug into CIC glovebox port.`,
+        : `Done (${res.filesWritten} files including CAP/license.lic). ${stickReady(target)} Plug USB into CIC glovebox port.`,
     });
   } catch (err) {
     const msg = cleanErr(err);
@@ -1216,7 +1267,7 @@ async function executeInstallEcosystem(target) {
       deliveryMode: res.deliveryMode || '',
       summary: isZip
         ? `Downloaded ${res.zipFilename} (${res.filesWritten} files). Extract directly to the root of a clean FAT32 (MBR) USB stick, plug into CIC, then Custom Apps > Manage Apps > Install and restart the CIC.`
-        : `Done (${res.filesWritten} files). Plug into CIC, then Custom Apps > Manage Apps > Install. When it is done, restart the CIC.`,
+        : `Done (${res.filesWritten} files). ${stickReady(target)} Plug into CIC, then Custom Apps > Manage Apps > Install. When it is done, restart the CIC.`,
     });
   } catch (err) {
     const msg = cleanErr(err);
@@ -1237,7 +1288,7 @@ async function executeBuildStandalone(pkg, target) {
       deliveryMode: res.deliveryMode || '',
       summary: isZip
         ? `Downloaded ${res.zipFilename} (${res.filesWritten} files). Extract all files directly to the root of a clean FAT32 (MBR) USB stick, then plug into CIC glovebox port.`
-        : `Done (${res.filesWritten} files). Plug USB into CIC glovebox port.`,
+        : `Done (${res.filesWritten} files). ${stickReady(target)} Plug USB into CIC glovebox port.`,
     });
   } catch (err) {
     const msg = cleanErr(err);
@@ -1259,7 +1310,7 @@ async function executeBuildCompatibilityCheck(target) {
       deliveryMode: res.deliveryMode || '',
       summary: isZip
         ? `Downloaded ${res.zipFilename} (${res.filesWritten} files). Extract directly to the root of a clean FAT32 (MBR) USB stick, then plug into your CIC glovebox port.`
-        : `Done (${res.filesWritten} files written). Plug USB into your CIC glovebox port to run the read-only test.`,
+        : `Done (${res.filesWritten} files written). ${stickReady(target)} Plug USB into your CIC glovebox port to run the read-only test.`,
     });
   } catch (err) {
     finishBuild({ ok: false, errorMsg: cleanErr(err) });
@@ -1480,7 +1531,7 @@ async function refreshAuthAndCatalog(showUnpaidHint = false) {
       if (showUnpaidHint && state.auth.signedIn && state.auth.vin && !state.auth.hasPaid) {
         setGateMessage(
           'payGateMessage',
-          'Payment not confirmed yet. If you just completed checkout, wait a few seconds and click again.'
+          `Payment not confirmed yet. If you just paid, wait a minute and check again. Still nothing after 5 minutes? Don't pay again: write to ${getSupportEmail()} with the order number from the Polar email.`
         );
       }
     }
@@ -1495,7 +1546,31 @@ async function refreshAuthAndCatalog(showUnpaidHint = false) {
   }
 }
 
+/** Back from the browser after a payment: the license shows up without another click. */
+async function checkPaymentOnReturn() {
+  if (!state.paying || state.busy || !state.auth.signedIn || state.auth.hasPaid) return;
+  try {
+    const auth = await window.cicHub.refreshEntitlements();
+    if (!auth.signedIn) {
+      state.auth = auth;
+      state.paying = false;
+      closeModal();
+      renderAll();
+      setAuthMessage(auth.accountError);
+      return;
+    }
+    if (!auth.hasPaid || !state.paying) return;
+    state.paying = false;
+    state.auth = auth;
+    closeModal();
+    await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
+  } catch {
+    // The buttons on the page show errors
+  }
+}
+
 async function handleSignOut() {
+  state.paying = false;
   state.auth = await window.cicHub.signOut();
   state.catalogState = null;
   state.selectedEcosystemIds.clear();
@@ -1536,8 +1611,8 @@ function wireEvents() {
       const rememberMe = $('chkRememberMe') ? Boolean($('chkRememberMe').checked) : true;
       if (state.authMode === 'signup') {
         const fullName = $('authFullName') ? $('authFullName').value.trim() : '';
-        const vin = $('authVin').value.trim().toUpperCase();
-        const confirmVin = $('authVinConfirm').value.trim().toUpperCase();
+        const vin = cleanVin($('authVin').value);
+        const confirmVin = cleanVin($('authVinConfirm').value);
         if (fullName.length < 2) {
           throw new Error('Enter your full name (at least 2 characters).');
         }
@@ -1551,7 +1626,9 @@ function wireEvents() {
         if (res.needsEmailConfirmation) {
           setAuthMode('signin'); // clears the old message, so it must come first
           setAuthMessage(
-            `Confirmation link sent to ${res.email}. Confirm your email, then Sign In.`,
+            res.signedUpBefore
+              ? `Confirmation link sent again to ${res.email}. You signed up with this email before, so your first password is still the one that counts. Confirm your email, then Sign In. If you don't know that password, use Forgot password after confirming.`
+              : `Confirmation link sent to ${res.email}. Confirm your email, then Sign In. No email after 5 minutes? Look in the spam folder.`,
             true
           );
           return;
@@ -1577,8 +1654,8 @@ function wireEvents() {
     e.preventDefault();
     setGateMessage('vinGateMessage', '');
     const fullName = $('vinGateName') ? $('vinGateName').value.trim() : '';
-    const vin = $('vinGateInput').value.trim().toUpperCase();
-    const confirmVin = $('vinGateConfirm').value.trim().toUpperCase();
+    const vin = cleanVin($('vinGateInput').value);
+    const confirmVin = cleanVin($('vinGateConfirm').value);
     const btn = $('btnVinGateSubmit');
     btn.disabled = true;
     try {
@@ -1629,6 +1706,24 @@ function wireEvents() {
 
   $('btnSignOut').addEventListener('click', handleSignOut);
   $('btnVinGateSignOut').addEventListener('click', handleSignOut);
+  $('btnOfflineGateSignOut').addEventListener('click', handleSignOut);
+  $('btnRetryAccount').addEventListener('click', async () => {
+    const btn = $('btnRetryAccount');
+    btn.disabled = true;
+    btn.textContent = 'Connecting...';
+    try {
+      state.auth = await window.cicHub.getAuthState();
+      renderAll();
+      if (!state.auth.signedIn) setAuthMessage(state.auth.accountError);
+      if (state.auth.signedIn && state.auth.hasPaid) {
+        await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Try Again';
+    }
+  });
+  window.addEventListener('focus', checkPaymentOnReturn);
 
   // Compatibility Check buttons (visible only after signing in)
   for (const id of [
@@ -1704,11 +1799,11 @@ function wireEvents() {
           <p>Fix a typo in your 17-character VIN before purchasing. Once your license is issued, VIN is permanently locked.</p>
           <label class="field">
             <span>New Vehicle VIN (17 characters)</span>
-            <input type="text" id="modalEditVin1" maxlength="17" class="mono" value="${esc(state.auth.vin || '')}" spellcheck="false" />
+            <input type="text" id="modalEditVin1" maxlength="25" class="mono" value="${esc(state.auth.vin || '')}" spellcheck="false" />
           </label>
           <label class="field">
             <span>Confirm VIN</span>
-            <input type="text" id="modalEditVin2" maxlength="17" class="mono" value="${esc(state.auth.vin || '')}" spellcheck="false" />
+            <input type="text" id="modalEditVin2" maxlength="25" class="mono" value="${esc(state.auth.vin || '')}" spellcheck="false" />
           </label>
           <div class="form-msg hidden" id="modalEditVinMsg"></div>
         `,
@@ -1718,8 +1813,8 @@ function wireEvents() {
             label: 'Save VIN',
             className: 'btn btn-primary',
             onClick: async () => {
-              const v1 = $('modalEditVin1').value.trim().toUpperCase();
-              const v2 = $('modalEditVin2').value.trim().toUpperCase();
+              const v1 = cleanVin($('modalEditVin1').value);
+              const v2 = cleanVin($('modalEditVin2').value);
               if (!VIN17_RE.test(v1)) {
                 setGateMessage('modalEditVinMsg', 'VIN must be 17 characters (A-Z excluding I, O, Q, and digits 0-9).');
                 return;
@@ -1736,6 +1831,12 @@ function wireEvents() {
                 });
                 closeModal();
                 renderAll();
+                if (state.paying) {
+                  setGateMessage(
+                    'payGateMessage',
+                    'VIN saved. Close the payment page that is still open in your browser and open a new one from here.'
+                  );
+                }
               } catch (err) {
                 setGateMessage('modalEditVinMsg', cleanErr(err));
               }
@@ -1809,6 +1910,7 @@ function wireEvents() {
           await refreshAuthAndCatalog(true);
         },
       });
+      state.paying = true;
       openModal({
         title: 'Discount Applied in Browser',
         bodyHtml: `<p>${res.popupBlocked ? 'Your browser blocked the automatic popup. Click <strong>Open Polar.sh Checkout</strong> below' : 'Polar.sh checkout opened'} with voucher <strong>${esc(code)}</strong> applied for <strong>VIN ${esc(state.auth.vin || '—')}</strong>. Once payment completes, click <strong>Check License Status</strong>.</p>`,
@@ -1952,6 +2054,7 @@ async function init() {
   $('appVersion').textContent = state.isWeb ? `${state.appVersion} Web` : state.appVersion;
   state.auth = await window.cicHub.getAuthState();
   renderAll();
+  if (!state.auth.signedIn && state.auth.configured) setAuthMessage(state.auth.accountError);
   checkAppUpdateInBackground();
   if (state.auth.signedIn && state.auth.hasPaid) {
     await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
