@@ -52,7 +52,7 @@ Windows desktop utility & USB installer for classic **CIC** infotainment systems
 4. **Before you buy:**
    - Run the free read-only **Compatibility Check** USB test inside the app. It shows if `REMOTE_HMI` is already coded.
    - If `REMOTE_HMI` is not `aktiv`, code it before you buy. Many cars need it, or the apps will not show in the menu. You can ignore `TERMINAL_UI` and `A4A`.
-   - Older CIC software: look at the last part of HMI Build in the report. If it starts with 08 (for example `0846A`), Custom Apps is **not supported** at the moment, even with the coding, so please do not buy. If it starts with 09 (for example `0920E`, `0947B`), it may not work yet, even with the coding. We are working on it, so please wait before you buy.
+   - Older CIC software: look at the last part of HMI Build in the report. If it starts with 08 and your CIC has no `REMOTE_HMI` in its coding, Custom Apps does not work. If it has `REMOTE_HMI`, set it to `aktiv` first: the apps may work, but this is not confirmed yet. If it starts with 09 (for example `0920E`, `0947B`), it may not work yet, even with the coding. We are working on it, so please wait before you buy.
    - If you buy without coding `REMOTE_HMI` and the apps do not show in the menu, we do not give a refund.
 5. Unlock your license via **Polar.sh** and make the Flash stick. Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
 6. Make the apps stick in the App Store. In the car choose **Custom Apps > Manage Apps > Install all**, then restart the CIC.
