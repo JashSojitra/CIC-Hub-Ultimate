@@ -1301,8 +1301,8 @@ body.zip-mode .no-zip {
   cursor: pointer;
 }
 
-/* The law asks for this line right beside the button that pays */
-#licenseYear {
+/* Told right beside the button that pays: the year (the law asks for it), or what xDrive off does to the car */
+:is(#licenseYear, #licenseXdriveWarning) {
   padding: 14px 18px;
   border-radius: var(--r-control);
   background: var(--mist);
