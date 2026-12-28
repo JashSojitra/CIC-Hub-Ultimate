@@ -30,6 +30,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
   - **xDrive Switch** 1.1 *(Beta; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving: with xDrive off, DSC (stability control) and other 4x4 systems are switched off too. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
   - **Fuel Log** *(Alpha)*: Keeps your refuellings and works out consumption and cost. Exports to USB.
   - **Driving Log** *(Alpha)*: Records your trips in the background, with speed, RPM and temperatures. Exports to USB.
+  - **Service Mode** 1.0 *(Alpha)*: Injector values on the CIC screen, with a log. Its tests of the pumps, the fan, the battery and the brakes are not finished: please wait for the next version before you use them.
 - **Free Read-Only Compatibility Check:** available inside CIC Hub after creating an account (indicative check for OBD coding flags; zero Flash writes).
 - **Clean Stock Uninstall Tool:** removes both Flash plugin/license and HDD runtime/apps completely, restoring stock behavior.
 
