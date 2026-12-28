@@ -8,7 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="shortcut icon" href="./icon.ico" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="preload" as="font" type="font/woff2" href="./source-sans-3.woff2" crossorigin />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div class="beta-corner" id="betaCorner">BETA</div>
@@ -84,22 +85,30 @@
   <div class="landing-shell hidden" id="viewLanding">
     <header class="site-nav">
       <div class="site-nav-inner">
-        <a class="nav-brand" href="#top">
-          <img class="nav-logo" src="./icon.svg" alt="" width="24" height="24" />
-          <span>CIC Hub Ultimate</span>
-          <span class="nav-beta">BETA</span>
-        </a>
+        <a class="nav-brand" href="#top">CIC Hub <span class="nav-long">Ultimate</span> <span class="nav-beta">BETA</span></a>
         <nav class="nav-links" aria-label="Primary">
-          <a class="nav-awd" href="#awd">AWD ON/OFF</a>
-          <a href="#apps">Included Apps</a>
-          <a href="#how-it-works">How It Works</a>
+          <a href="#awd">AWD on/off</a>
+          <a href="#apps">Included apps</a>
+          <a href="#how-it-works">How it works</a>
           <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
           <a href="./legal.html#terms">Legal</a>
         </nav>
         <div class="nav-actions">
-          <a class="btn btn-coffee btn-auto nav-cta" href="https://buymeacoffee.com/tbogdane" target="_blank" rel="noopener">Buy Me a Coffee &nearr;</a>
-          <a class="btn btn-accent btn-auto nav-cta" href="./app/">Open CIC Hub</a>
+          <a class="nav-coffee" href="https://buymeacoffee.com/tbogdane" target="_blank" rel="noopener">Buy Me a Coffee</a>
+          <a class="btn btn-accent btn-sm" href="./app/">Open CIC Hub</a>
+          <details class="nav-menu" id="navMenu">
+            <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg></summary>
+            <nav aria-label="Menu">
+              <a href="#awd">AWD on/off</a>
+              <a href="#apps">Included apps</a>
+              <a href="#how-it-works">How it works</a>
+              <a href="#pricing">Pricing</a>
+              <a href="#faq">FAQ</a>
+              <a href="./legal.html#terms">Legal</a>
+              <a href="https://buymeacoffee.com/tbogdane" target="_blank" rel="noopener">Buy Me a Coffee</a>
+            </nav>
+          </details>
         </div>
       </div>
     </header>
@@ -108,20 +117,32 @@
       <!-- Hero -->
       <section class="hero">
         <div class="container">
-          <h1>Bring Classic CIC Infotainment Back to Life</h1>
-          <p class="hero-lead">
-            A clean USB installer and custom apps suite built by an independent developer. Install verified custom HDD apps, and keep full stock reversibility.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-accent btn-auto" href="./app/">Open CIC Hub</a>
-            <a class="btn btn-ghost btn-auto" href="#pricing">License: &euro;20 + tax per car</a>
+          <h1>Bring classic CIC infotainment back to life</h1>
+          <div class="hero-row">
+            <p class="hero-lead">A clean USB installer and custom apps suite built by an independent developer. Install verified custom HDD apps, and keep full stock reversibility.</p>
+            <div class="hero-actions">
+              <a class="btn btn-accent btn-hero" href="./app/">Open CIC Hub</a>
+              <a class="btn btn-ghost btn-hero" href="#pricing">License: &euro;20 + tax per car</a>
+            </div>
           </div>
-          <p style="font-size:12px;color:var(--text-muted);margin-top:14px;">
-            Works in your browser on Windows, macOS and Linux, nothing to install &middot; <a class="legal-link" href="#windows-app">I use CIC Hub for Windows</a>
-          </p>
-          <p class="hero-beta-note">
-            <strong>BETA Notice:</strong> Everything is currently in <strong>BETA</strong> &mdash; some features and behavior may vary from vehicle to vehicle depending on CIC firmware, hardware variant, or OBD coding. Provided &ldquo;as is&rdquo; (<a class="legal-link" href="./legal.html#terms">Terms &amp; Disclaimer</a>).
-          </p>
+          <!-- As on the car screen: the frame is on the app that is shown. apps.js changes the picture -->
+          <div class="hero-screen" id="heroScreen">
+            <div class="hero-menu" role="group" aria-label="Show an app on the CIC screen">
+            <button type="button" aria-pressed="true" data-screen="./screens/screen-cockpit.webp" data-app="#app-live-cockpit" data-text="Speed, engine speed and temperatures, live.">Live Cockpit</button>
+            <button type="button" aria-pressed="false" data-screen="./screens/screen-gauges.webp" data-app="#app-sport-displays" data-text="Power and torque dials, with boost and temperatures.">Sport Displays</button>
+            <button type="button" aria-pressed="false" data-screen="./screens/screen-timer.webp" data-app="#app-perf-timer" data-text="0-100 km/h and more.">Performance Timer</button>
+            <button type="button" aria-pressed="false" data-screen="./screens/screen-faults.webp" data-app="#app-fault-codes" data-text="The fault codes stored in the control units of the car.">Fault Memory</button>
+            <button type="button" aria-pressed="false" data-screen="./screens/screen-clock.webp" data-app="#app-ambient" data-text="A dark clock screen with speed, RPM and temperatures.">Ambient Mode</button>
+            </div>
+            <figure>
+              <img src="./screens/screen-cockpit.webp" width="1280" height="480" alt="Live Cockpit on the CIC screen" fetchpriority="high" />
+              <figcaption><span>Speed, engine speed and temperatures, live.</span> <a href="#app-live-cockpit">See Live Cockpit</a></figcaption>
+            </figure>
+          </div>
+          <div class="hero-notes">
+            <p>Works in your browser on Windows, macOS and Linux, nothing to install. <a class="legal-link" href="#windows-app">I use CIC Hub for Windows</a></p>
+            <p><strong>BETA Notice:</strong> Everything is currently in <strong>BETA</strong>. Some features and behavior may vary from vehicle to vehicle depending on CIC firmware, hardware variant, or OBD coding. Provided &ldquo;as is&rdquo; (<a class="legal-link" href="./legal.html#terms">Terms &amp; Disclaimer</a>).</p>
+          </div>
         </div>
       </section>
 
@@ -181,10 +202,9 @@
       <section class="section" id="apps">
         <div class="container">
           <div class="section-head">
-            <h2>Included Custom Apps Suite</h2>
-            <p>Install and update apps from a USB stick. Click an app to see its pictures and details.</p>
+            <h2>Included custom apps</h2>
+            <p>Install and update apps from a USB stick. Click an app to see its pictures and details. More apps are coming!</p>
           </div>
-          <div class="apps-banner">More apps are coming!</div>
           <!-- app-cards: written by tools/build-apps.mjs -->
           <h3 class="apps-group">Beta<span>Usable, still being improved. What you see depends on your car.</span></h3>
           <div class="apps-grid">
@@ -192,67 +212,67 @@
               <img class="app-cover" src="./apps/live-cockpit/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-live-cockpit">Live Cockpit</a></h3>
               <p>Speed, RPM and temperatures live on the CIC screen.</p>
-              <div class="app-status-row"><span class="status-badge">Beta 1.5</span></div>
+              <p class="app-state">Beta 1.5</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/sport-displays/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-sport-displays">Sport Displays</a></h3>
               <p>Power and torque dials with boost, temperatures and engine speed.</p>
-              <div class="app-status-row"><span class="status-badge">Beta 1.0</span></div>
+              <p class="app-state">Beta 1.0</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/fault-codes/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-fault-codes">Fault Memory</a></h3>
               <p>Reads the fault codes stored in the control units of the car.</p>
-              <div class="app-status-row"><span class="status-badge">Beta 2.0</span></div>
+              <p class="app-state">Beta 2.0</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/dpf-life/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-dpf-life">DPF Life</a></h3>
               <p>Diesel particulate filter: soot, ash and regeneration, for diesel cars.</p>
-              <div class="app-status-row"><span class="status-badge">Beta 1.0</span></div>
+              <p class="app-state">Beta 1.0</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/mini-view/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-mini-view">Mini View</a></h3>
               <p>One or two car values next to the clock in the CIC menus.</p>
-              <div class="app-status-row"><span class="status-badge">Beta 1.0</span></div>
+              <p class="app-state">Beta 1.0</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/perf-timer/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-perf-timer">Performance Timer</a></h3>
               <p>Acceleration and braking times: 0-100 km/h and more.</p>
-              <div class="app-status-row"><span class="status-badge">Beta</span></div>
+              <p class="app-state">Beta</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/ambient/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-ambient">Ambient Mode</a></h3>
               <p>Clean dark clock screen with speed, RPM and temperatures.</p>
-              <div class="app-status-row"><span class="status-badge">Beta</span></div>
+              <p class="app-state">Beta</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/live-data/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-live-data">Live Data Reader</a></h3>
               <p>Add-on for Live Cockpit. Supplies the live data for its pages 2 and 3.</p>
-              <div class="app-status-row"><span class="status-badge">Beta</span></div>
+              <p class="app-state">Beta</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/system-info/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-system-info">System Information</a></h3>
               <p>Shows the CIC software, coding and Android Auto compatibility.</p>
-              <div class="app-status-row"><span class="status-badge">Beta</span></div>
+              <p class="app-state">Beta</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/bmw-error-snake/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-bmw-error-snake">Error Snake</a></h3>
               <p>Drive the wagon, collect trailers, dodge the warnings.</p>
-              <div class="app-status-row"><span class="status-badge">Beta</span></div>
+              <p class="app-state">Beta</p>
             </article>
             <article class="app-card app-open">
               <div class="app-cover app-cover-none" aria-hidden="true">Freedoom</div>
               <h3><a href="#app-freedoom">Freedoom</a></h3>
               <p>Free retro shooter, played with the controller while parked.</p>
-              <div class="app-status-row"><span class="status-badge">Beta</span></div>
+              <p class="app-state">Beta</p>
             </article>
           </div>
           <h3 class="apps-group">Alpha<span>Early versions. They may not work on your car.</span></h3>
@@ -261,35 +281,27 @@
               <img class="app-cover" src="./apps/xdrive-switch/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-xdrive-switch">xDrive Switch</a></h3>
               <p>Rear-wheel drive for snow play, drifting and sliding, from the CIC screen.</p>
-              <div class="app-status-row"><span class="status-badge">Alpha &middot; Paid add-on &middot; &euro;6 + tax</span></div>
+              <p class="app-state">Alpha &middot; Paid add-on &middot; &euro;6 + tax</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/fuel-log/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-fuel-log">Fuel Log</a></h3>
               <p>Keeps your refuellings, consumption and fuel cost.</p>
-              <div class="app-status-row"><span class="status-badge">Alpha</span></div>
+              <p class="app-state">Alpha</p>
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/driving-log/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
               <h3><a href="#app-driving-log">Driving Log</a></h3>
               <p>Records your trips in the background and exports them.</p>
-              <div class="app-status-row"><span class="status-badge">Alpha</span></div>
+              <p class="app-state">Alpha</p>
             </article>
           </div>
           <!-- /app-cards -->
-          <h3 class="apps-group">Planned<span></span></h3>
-          <div class="apps-grid">
-            <article class="app-card app-planned">
-              <h3>Retro 32-bit Emulator</h3>
-              <p>Planned 32-bit retro console emulator running natively on CIC hardware while parked.</p>
-              <div class="app-status-row"><span class="status-badge">Planned</span></div>
-            </article>
-            <article class="app-card app-planned">
-              <h3>Retro Desktop UI</h3>
-              <p>Planned classic desktop-style interface experiment for CIC displays.</p>
-              <div class="app-status-row"><span class="status-badge">Planned</span></div>
-            </article>
-          </div>
+          <h3 class="apps-group">Planned</h3>
+          <dl class="planned">
+            <div><dt>Retro 32-bit Emulator</dt><dd>Planned 32-bit retro console emulator running natively on CIC hardware while parked.</dd></div>
+            <div><dt>Retro Desktop UI</dt><dd>Planned classic desktop-style interface experiment for CIC displays.</dd></div>
+          </dl>
         </div>
       </section>
 
@@ -297,7 +309,7 @@
       <section class="section" id="xdrive-switch">
         <div class="container">
           <div class="section-head">
-            <h2>xDrive Switch <span class="tag-chip">ALPHA</span></h2>
+            <h2>xDrive Switch <span class="tag-chip">Alpha</span></h2>
             <p>Paid add-on: &euro;6 + tax, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.</p>
           </div>
           <!-- xdrive-text: written by tools/build-apps.mjs -->
@@ -307,7 +319,7 @@
               <p>You use this app at your own risk. As far as the law allows, we are not responsible for damage to the car, its parts, other property or people, or for effects on warranty, insurance or road approval.</p>
               <p>Nothing is written to flash and no control unit is modified. The app only sends the car its own factory command.</p>
               </div>
-              <div class="story-card app-text">
+              <div class="xdrive-text app-text">
               <h4>What it does</h4>
               <p>Switches your car from all-wheel drive to rear-wheel drive and back, from the CIC screen. It is meant for snow play, drifting and sliding. For normal driving, keep xDrive on. No laptop needed.</p>
               <h4>Supported models</h4>
@@ -783,101 +795,87 @@
       <!-- /app-pages -->
 
       <!-- How It Works -->
-      <section class="section" id="how-it-works">
+      <section class="section section-mist" id="how-it-works">
         <div class="container">
           <div class="section-head">
-            <h2>How It Works</h2>
+            <h2>How it works</h2>
             <p>Plug and play solution.</p>
           </div>
-          <div class="steps-grid">
-            <div class="step-card">
-              <span class="step-badge">STEP 01</span>
-              <h3>Create Account &amp; Add Your Car</h3>
+          <ol class="steps">
+            <li>
+              <h3>Create an account and add your car</h3>
               <p>Open <strong>CIC Hub</strong>, sign up, and add your car to <strong>My Garage</strong>: model, year, engine and its 17-character VIN.</p>
-            </div>
-            <div class="step-card">
-              <span class="step-badge">STEP 02</span>
-              <h3>Run the Free Check &amp; Code REMOTE_HMI</h3>
+            </li>
+            <li>
+              <h3>Run the free check and code REMOTE_HMI</h3>
               <p>Inside the app you have full <strong>How To</strong> instructions and a free, read-only <strong>Compatibility Check</strong> USB test before you buy.</p>
-            </div>
-            <div class="step-card">
-              <span class="step-badge">STEP 03</span>
-              <h3>Activate Your Car &amp; Install the Flash Plugin</h3>
+            </li>
+            <li>
+              <h3>Activate your car and install the Flash plugin</h3>
               <p>Buy a license and activate it on your car, then make the Flash stick in CIC Hub. Plug it into the <strong>glovebox USB port</strong> with the engine running and wait until the CIC restarts by itself.</p>
-            </div>
-            <div class="step-card">
-              <span class="step-badge">STEP 04</span>
-              <h3>Install Your Apps</h3>
+            </li>
+            <li>
+              <h3>Install your apps</h3>
               <p>Make the apps stick in the <strong>App Store</strong>. In the car choose <strong>Custom Apps &rarr; Manage Apps &rarr; Install all</strong>, then restart the CIC. Want to go back to stock? Use the <strong>Uninstall Custom Apps</strong> USB tool.</p>
-            </div>
-          </div>
-          <div class="callout-note" id="before-you-buy">
-            <strong style="font-size:15px;color:var(--text-primary);">Before You Buy</strong>
-            <ol style="margin:8px 0;padding-left:20px;">
-              <li><strong>Run the free Compatibility Check first.</strong> It shows if <code class="obd-param">REMOTE_HMI</code> is already coded.</li>
+            </li>
+          </ol>
+          <div class="before-buy" id="before-you-buy">
+            <h3>Before you buy</h3>
+            <div>
+              <ol>
+                <li><strong>Run the free Compatibility Check first.</strong> It shows if <code class="obd-param">REMOTE_HMI</code> is already coded.</li>
               <li><strong>If <code class="obd-param">REMOTE_HMI</code> is not <code>aktiv</code>, code it before you buy.</strong> Many cars need it, or the apps will not show in the menu. Usually this one is enough. If the menu still does not show, set the other three that the Compatibility Check reads too, if your CIC has them. Common tools such as BimmerCode, Carly or NCS Expert can do it.</li>
               <li><strong>Older CIC software:</strong> look at the last part of HMI Build in the report. If it starts with <code>08</code> and your CIC has no <code>REMOTE_HMI</code> in its coding, Custom Apps does not work. If it has <code>REMOTE_HMI</code>, set it to <code>aktiv</code> first: the apps may work, but this is not confirmed yet. If it starts with <code>09</code> (for example <code>0920E</code>, <code>0947B</code>), it may not work yet, even with the coding. We are working on it, so please wait before you buy.</li>
-            </ol>
-            If you buy without coding <code class="obd-param">REMOTE_HMI</code> and the apps do not show in the menu, we do not give a refund. See our <a class="legal-link" href="./legal.html#refunds">Refund Policy</a>.
+              </ol>
+              <p>If you buy without coding <code class="obd-param">REMOTE_HMI</code> and the apps do not show in the menu, we do not give a refund. See our <a class="legal-link" href="./legal.html#refunds">Refund Policy</a>.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Pricing (Full Width) & Story (Below) -->
+      <!-- Pricing -->
       <section class="section" id="pricing">
         <div class="container">
           <div class="section-head">
-            <h2>Simple Pricing</h2>
-            <p>One payment per car. Nothing renews by itself.</p>
+            <h2>Simple pricing</h2>
+            <p>Custom Apps license. One payment per car. Nothing renews by itself.</p>
           </div>
-          <div class="pricing-stack">
-            <div class="pricing-card">
-              <div class="pricing-header-row">
-                <div class="brand-row" style="gap:12px;">
-                  <span>CUSTOM APPS LICENSE</span>
-                  <span class="tag-chip">1 CAR</span>
-                </div>
+            <ul class="packs" aria-label="Prices of the Custom Apps license">
+              <li><strong>1 car</strong><span class="pack-price">&euro;20</span><span>+ tax</span></li>
+              <li><strong>2 cars</strong><span class="pack-price">&euro;35</span><span>+ tax, &euro;17.50 per car</span></li>
+              <li><strong>5 cars</strong><span class="pack-price">&euro;85</span><span>+ tax, &euro;17 per car</span></li>
+              <li><strong>10 cars</strong><span class="pack-price">&euro;160</span><span>+ tax, &euro;16 per car</span></li>
+              <li><strong>15 cars</strong><span class="pack-price">&euro;230</span><span>+ tax, &euro;15.33 per car</span></li>
+            </ul>
+            <div class="pricing-row">
+              <div>
+                <ul class="check-list">
+                  <li>All Beta and Alpha apps above, except the paid add-on xDrive Switch</li>
+                  <li>New apps, updates and fixes during the year</li>
+                  <li>Complete stock <strong>Uninstall Custom Apps</strong> USB tool</li>
+                </ul>
+                <p class="pack-note">Several cars, one account. You activate each license on the car you choose. The year of each car starts when you activate its license. xDrive Switch is separate: &euro;6 + tax for each car that has Custom Apps.</p>
               </div>
-              <div class="price-row">
-                <span class="price-big">&euro;20</span>
-                <span class="price-meta">one payment (+ applicable tax)</span>
-              </div>
-              <p>Includes <strong>1 year of store access</strong>: all apps and updates. Installed apps keep working after that.</p>
-              <div class="pack-row" aria-label="Prices for several cars">
-                <div><strong>2 cars</strong><span>&euro;35</span></div>
-                <div><strong>5 cars</strong><span>&euro;85</span></div>
-                <div><strong>10 cars</strong><span>&euro;160</span></div>
-                <div><strong>15 cars</strong><span>&euro;230</span></div>
-              </div>
-              <p class="pack-note">Several cars, one account. You activate each license on the car you choose. The year of each car starts when you activate its license. xDrive Switch is separate: &euro;6 + tax for each car that has Custom Apps.</p>
-              <ul class="check-list">
-                <li><span class="check-mark">&check;</span><span>All Beta and Alpha apps above, except the paid add-on xDrive Switch</span></li>
-                <li><span class="check-mark">&check;</span><span>New apps, updates and fixes during the year</span></li>
-                <li><span class="check-mark">&check;</span><span>Complete stock <strong>Uninstall Custom Apps</strong> USB tool</span></li>
-              </ul>
-              <div style="padding-top:6px;">
-                <a class="btn btn-accent" href="./app/">Open CIC Hub to Get Started</a>
-                <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
-                  Checkout is started securely from inside CIC Hub after verifying your email. Review our <a class="legal-link" href="./legal.html#terms">Terms</a> &amp; <a class="legal-link" href="./legal.html#refunds">Refund Policy</a>.
-                </p>
+              <div class="pricing-buy">
+                <p class="year-line">Includes <strong>1 year of store access</strong>: all apps and updates. Installed apps keep working after that.</p>
+                <a class="btn btn-accent btn-hero" href="./app/">Open CIC Hub to get started</a>
+                <p class="pack-note">Checkout is started securely from inside CIC Hub after verifying your email. Review our <a class="legal-link" href="./legal.html#terms">Terms</a> &amp; <a class="legal-link" href="./legal.html#refunds">Refund Policy</a>.</p>
               </div>
             </div>
+        </div>
+      </section>
 
-            <div class="story-card">
-              <h3>Built by One Independent Developer</h3>
-              <p>
-                This project started out of pure passion — exploring, reverse-engineering, and bringing modern, useful apps to classic CIC infotainment hardware that still has plenty of life left in it.
-              </p>
-              <p>
-                Months of research, bench hardware, a custom CIC emulator, and careful zero-FPU engineering went into building these tools safely. Each license helps recover part of that investment and fund ongoing fixes and new apps.
-              </p>
-              <p>
-                Everything is built independently with zero affiliation with any automotive brand. Want to support development even more?
-              </p>
-              <div class="story-actions">
-                <a class="btn btn-coffee btn-auto" href="https://buymeacoffee.com/tbogdane" target="_blank" rel="noopener">Buy Me a Coffee &nearr;</a>
-                <a class="btn btn-ghost btn-auto" href="mailto:tbogdane.co@gmail.com">Contact Support: tbogdane.co@gmail.com</a>
-              </div>
+      <!-- Story -->
+      <section class="section" id="story">
+        <div class="container split">
+          <h2>Built by one independent developer</h2>
+          <div class="prose">
+            <p>This project started out of pure passion: exploring, reverse-engineering, and bringing modern, useful apps to classic CIC infotainment hardware that still has plenty of life left in it.</p>
+            <p>Months of research, bench hardware, a custom CIC emulator, and careful zero-FPU engineering went into building these tools safely. Each license helps recover part of that investment and fund ongoing fixes and new apps.</p>
+            <p>Everything is built independently with zero affiliation with any automotive brand. Want to support development even more?</p>
+            <div class="story-actions">
+              <a class="btn btn-ghost" href="https://buymeacoffee.com/tbogdane" target="_blank" rel="noopener">Buy Me a Coffee</a>
+              <a class="btn btn-ghost" href="mailto:tbogdane.co@gmail.com">Contact Support: tbogdane.co@gmail.com</a>
             </div>
           </div>
         </div>
@@ -885,10 +883,8 @@
 
       <!-- FAQ -->
       <section class="section" id="faq">
-        <div class="container">
-          <div class="section-head">
-            <h2>Frequently Asked Questions</h2>
-          </div>
+        <div class="container split">
+          <h2>Questions</h2>
           <div class="faq-list">
             <details class="faq-item">
               <summary>What does the free Compatibility Check actually test?</summary>
@@ -946,7 +942,7 @@
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <strong style="color:var(--text);">CIC Hub Ultimate · TBE Dev</strong><br />
+          <strong>CIC Hub Ultimate · TBE Dev</strong><br />
           Independent community infotainment software (BETA). Zero affiliation with any automotive manufacturer.<br />
           Support: <a class="legal-link" href="mailto:tbogdane.co@gmail.com">tbogdane.co@gmail.com</a>
         </div>
@@ -1058,6 +1054,6 @@
       document.getElementById('viewLanding').classList.remove('hidden');
     })();
   </script>
-  <script src="./apps.js?v=2"></script>
+  <script src="./apps.js?v=3"></script>
 </body>
 </html>
