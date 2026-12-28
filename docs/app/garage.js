@@ -13,7 +13,7 @@ const garage = {
 };
 
 const XDRIVE_RISK =
-  'I read the warning and the supported models on the xDrive Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving, and that <strong>DSC (stability control) and other 4x4 systems are off too</strong> while xDrive is off. I accept that it may not work on my car, and I use it at my own risk.';
+  'I read the warning and the supported models on the xDrive Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving, and that with xDrive off <strong>DSC (stability control) and ABS may not work</strong>. I accept that the app may not work on my car, and I use it at my own risk.';
 
 // Told and accepted on its own, next to the Terms: what may not work, and that the coding is the buyer's part
 const APPS_RISK =
