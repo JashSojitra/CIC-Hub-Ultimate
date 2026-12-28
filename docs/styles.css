@@ -349,12 +349,14 @@ figcaption a {
   gap: 10px;
 }
 
-/* The menu of the car: a list, a frame, a screen */
+/* The menu of the car: a list on each side, a frame, a screen. On a large window it is wider than the text. */
 .hero-screen {
+  --half: min(680px, 50vw - var(--gutter));
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
+  grid-template-columns: 190px minmax(0, 1fr) 190px;
+  align-items: center;
   gap: 24px;
-  margin-top: 44px;
+  margin: 44px calc(50% - var(--half)) 0;
 }
 
 .hero-menu {
@@ -376,10 +378,18 @@ figcaption a {
 }
 
 .hero-menu button {
-  flex: 1;
-  min-height: 48px;
-  padding: 0 16px;
-  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 17px;
+}
+
+.hero-menu button span {
+  color: var(--cursor-ink);
+  font-size: 14px;
 }
 
 :is(.hero-menu, .awd-list) button:first-child {
@@ -415,9 +425,12 @@ figcaption a {
 }
 
 .hero-screen figcaption {
+  min-height: 3em; /* the lists stay where they are when the text has two lines */
   margin-top: 12px;
   color: var(--quiet);
   font-size: 16px;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .hero-notes {
@@ -716,7 +729,7 @@ figcaption a {
   font-weight: 300;
 }
 
-.app-card h3 {
+.app-card :is(h3, h4) {
   margin-top: 13px;
   font-size: 18px;
   font-weight: 600;
@@ -744,7 +757,7 @@ figcaption a {
   outline-offset: 4px;
 }
 
-.app-card:hover .app-cover {
+.app-card:has(a):hover .app-cover {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--line-strong);
 }
 
@@ -764,6 +777,11 @@ figcaption a {
   margin-top: 5px;
   color: var(--quiet);
   font-size: 15px;
+}
+
+/* Not in the store yet: smaller, and nothing to open */
+.apps-soon {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .planned {
@@ -1517,6 +1535,39 @@ body:has(dialog[open]) {
   }
 }
 
+@media (max-width: 1000px) {
+  .hero-screen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px 24px;
+  }
+  .hero-screen figure {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .hero-screen figcaption {
+    text-align: left;
+  }
+  .hero-menu button {
+    min-height: 48px;
+  }
+  .apps-soon {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The picture stays under the bar of the page while a finger goes down the lists */
+@media (max-width: 1000px) and (min-height: 700px) {
+  .hero-screen figure {
+    position: sticky;
+    top: 60px;
+    z-index: 1;
+    margin-top: -14px;
+    padding-top: 14px;
+    background: var(--paper);
+  }
+}
+
 @media (max-width: 960px) {
   .awd-inner {
     grid-template-columns: minmax(0, 1fr);
@@ -1568,15 +1619,7 @@ body:has(dialog[open]) {
     padding: 52px 0;
   }
   .hero-screen {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
     margin-top: 32px;
-  }
-  .hero-screen figure {
-    order: -1;
-  }
-  .hero-menu button {
-    min-height: 50px;
   }
   .hero-notes,
   .split,
@@ -1610,6 +1653,20 @@ body:has(dialog[open]) {
 @media (max-width: 600px) {
   .hero-lead {
     font-size: 19px;
+  }
+  .hero-screen {
+    column-gap: 12px;
+  }
+  .hero-screen figcaption {
+    min-height: 4.5em;
+  }
+  .hero-menu button {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 8px;
+    padding: 0 10px;
+    font-size: 16px;
+    line-height: 1.2;
   }
   .hero-actions {
     flex-direction: column;

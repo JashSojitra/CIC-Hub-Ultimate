@@ -38,7 +38,7 @@
   const heroLink = hero.querySelector('figcaption a');
   heroButtons.forEach((b) =>
     b.addEventListener('click', () => {
-      const name = b.textContent.trim();
+      const name = b.firstChild.textContent.trim(); // without the word Soon
       heroImg.src = b.dataset.screen;
       heroImg.alt = `${name} on the CIC screen`;
       heroText.textContent = b.dataset.text;

@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="shortcut icon" href="./icon.ico" />
   <link rel="preload" as="font" type="font/woff2" href="./source-sans-3.woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="beta-corner" id="betaCorner">BETA</div>
@@ -125,19 +125,34 @@
               <a class="btn btn-ghost btn-hero" href="#pricing">License: &euro;20 + tax per car</a>
             </div>
           </div>
-          <!-- As on the car screen: the frame is on the app that is shown. apps.js changes the picture -->
+          <!-- All the apps, half on each side of the car screen. As in the car, the frame is on the app that is shown; apps.js changes the picture. Written by hand: add a new app here too -->
           <div class="hero-screen" id="heroScreen">
             <div class="hero-menu" role="group" aria-label="Show an app on the CIC screen">
-            <button type="button" aria-pressed="true" data-screen="./screens/screen-cockpit.webp" data-app="#app-live-cockpit" data-text="Speed, engine speed and temperatures, live.">Live Cockpit</button>
-            <button type="button" aria-pressed="false" data-screen="./screens/screen-gauges.webp" data-app="#app-sport-displays" data-text="Power and torque dials, with boost and temperatures.">Sport Displays</button>
-            <button type="button" aria-pressed="false" data-screen="./screens/screen-timer.webp" data-app="#app-perf-timer" data-text="0-100 km/h and more.">Performance Timer</button>
-            <button type="button" aria-pressed="false" data-screen="./screens/screen-faults.webp" data-app="#app-fault-codes" data-text="The fault codes stored in the control units of the car.">Fault Memory</button>
-            <button type="button" aria-pressed="false" data-screen="./screens/screen-clock.webp" data-app="#app-ambient" data-text="A dark clock screen with speed, RPM and temperatures.">Ambient Mode</button>
+              <button type="button" aria-pressed="true" data-screen="./screens/screen-cockpit.webp" data-app="#app-live-cockpit" data-text="Speed, engine speed and temperatures, live.">Live Cockpit</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-gauges.webp" data-app="#app-sport-displays" data-text="Power and torque dials, with boost and temperatures.">Sport Displays</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-timer.webp" data-app="#app-perf-timer" data-text="0-100 km/h and more.">Performance Timer</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-faults.webp" data-app="#app-fault-codes" data-text="The fault codes stored in the control units of the car.">Fault Memory</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-dpf-life.webp" data-app="#app-dpf-life" data-text="Diesel particulate filter: soot, ash and regeneration, for diesel cars.">DPF Life</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-xdrive-switch.webp" data-app="#app-xdrive-switch" data-text="Rear-wheel drive for snow play, drifting and sliding, from the CIC screen.">xDrive Switch</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-live-data.webp" data-app="#app-live-data" data-text="Add-on for Live Cockpit. Supplies the live data for its pages 2 and 3.">Live Data Reader</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-system-info.webp" data-app="#app-system-info" data-text="Shows the CIC software, coding and Android Auto compatibility.">System Information</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-service-mode.webp" data-app="#coming-soon" data-text="Coming soon. Workshop functions on the CIC screen: injectors, fuel and coolant bleed, battery, cooling fan and rear brakes.">Service Mode <span>Soon</span></button>
             </div>
             <figure>
               <img src="./screens/screen-cockpit.webp" width="1280" height="480" alt="Live Cockpit on the CIC screen" fetchpriority="high" />
               <figcaption><span>Speed, engine speed and temperatures, live.</span> <a href="#app-live-cockpit">See Live Cockpit</a></figcaption>
             </figure>
+            <div class="hero-menu" role="group" aria-label="Show another app on the CIC screen">
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-clock.webp" data-app="#app-ambient" data-text="A dark clock screen with speed, RPM and temperatures.">Ambient Mode</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-mini-view.webp" data-app="#app-mini-view" data-text="One or two car values next to the clock in the CIC menus.">Mini View</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-fuel-log.webp" data-app="#app-fuel-log" data-text="Keeps your refuellings, consumption and fuel cost.">Fuel Log</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-driving-log.webp" data-app="#app-driving-log" data-text="Records your trips in the background and exports them.">Driving Log</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-error-snake.webp" data-app="#app-bmw-error-snake" data-text="Drive the wagon, collect trailers, dodge the warnings.">Error Snake</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-freedoom.webp" data-app="#app-freedoom" data-text="Free retro shooter, played with the controller while parked.">Freedoom</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-menu-look.webp" data-app="#coming-soon" data-text="Coming soon. Two new designs for the main menu of the car. Turn it off and the original is back.">Menu Look <span>Soon</span></button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-menu-language.webp" data-app="#coming-soon" data-text="Coming soon. The menu of the car in languages it does not have: Romanian, Croatian, Latvian, Czech and Serbian.">Menu Language <span>Soon</span></button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-mp4-player.webp" data-app="#coming-soon" data-text="Coming soon. Plays your own videos on the CIC screen while you are parked.">MP4 Player <span>Soon</span></button>
+            </div>
           </div>
           <div class="hero-notes">
             <p>Works in your browser on Windows, macOS and Linux, nothing to install. <a class="legal-link" href="#windows-app">I use CIC Hub for Windows</a></p>
@@ -297,6 +312,29 @@
             </article>
           </div>
           <!-- /app-cards -->
+          <h3 class="apps-group" id="coming-soon">Coming soon<span>Built, still being tested, not in the store yet. A license does not include them today.</span></h3>
+          <div class="apps-grid apps-soon">
+            <article class="app-card">
+              <img class="app-cover" src="./screens/screen-service-mode.webp" width="1280" height="480" alt="" loading="lazy" />
+              <h4>Service Mode</h4>
+              <p>Workshop functions on the CIC screen: injectors, fuel and coolant bleed, battery, cooling fan and rear brakes.</p>
+            </article>
+            <article class="app-card">
+              <img class="app-cover" src="./screens/screen-menu-look.webp" width="1280" height="480" alt="" loading="lazy" />
+              <h4>Menu Look</h4>
+              <p>Two new designs for the main menu of the car. Turn it off and the original is back.</p>
+            </article>
+            <article class="app-card">
+              <img class="app-cover" src="./screens/screen-menu-language.webp" width="1280" height="480" alt="" loading="lazy" />
+              <h4>Menu Language</h4>
+              <p>The menu of the car in languages it does not have: Romanian, Croatian, Latvian, Czech and Serbian.</p>
+            </article>
+            <article class="app-card">
+              <img class="app-cover" src="./screens/screen-mp4-player.webp" width="1280" height="480" alt="" loading="lazy" />
+              <h4>MP4 Player</h4>
+              <p>Plays your own videos on the CIC screen while you are parked.</p>
+            </article>
+          </div>
           <h3 class="apps-group">Planned</h3>
           <dl class="planned">
             <div><dt>Retro 32-bit Emulator</dt><dd>Planned 32-bit retro console emulator running natively on CIC hardware while parked.</dd></div>
@@ -1054,6 +1092,6 @@
       document.getElementById('viewLanding').classList.remove('hidden');
     })();
   </script>
-  <script src="./apps.js?v=3"></script>
+  <script src="./apps.js?v=4"></script>
 </body>
 </html>
