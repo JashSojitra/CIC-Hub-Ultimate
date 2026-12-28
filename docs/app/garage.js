@@ -55,6 +55,23 @@ function hasAccess(car) {
   return Boolean(car && car.customApps && !car.expired);
 }
 
+/** Bought before the garage, or given without an end in Admin: this car keeps its store. */
+function isLifetime(car) {
+  return hasAccess(car) && !car.disabled && !car.until;
+}
+
+function accessText(car) {
+  return car.until ? `Store access until ${fmtDay(car.until)}` : 'Lifetime store access';
+}
+
+/** " Your E91 has lifetime access." for the texts that count cars or sell licenses. */
+function lifetimeText() {
+  const cars = myGarage().cars.filter(isLifetime);
+  if (!cars.length) return '';
+  const who = cars.length > 1 ? `${cars.length} cars have` : `${cars[0].model ? 'Your ' : ''}${carName(cars[0])} has`;
+  return ` ${who} lifetime access`;
+}
+
 /** For the title of what is written: a stick made for one car does not work in another one. */
 function forCar() {
   const car = openCar();
@@ -107,6 +124,8 @@ function renderGarageShell() {
     $('storeLockedTitle').textContent = title;
     $('storeLockedText').textContent = text;
   }
+  $('storeAccess').textContent = active && !car.expired ? accessText(car) : '';
+  $('storeAccess').parentElement.classList.toggle('hidden', !active || car.expired);
   $('storeAddLinks').classList.toggle('hidden', !active);
   $('btnStoreActivate').classList.toggle('hidden', Boolean(car && (hasAccess(car) || car.disabled || g.stopped)));
   if (car) $('btnStoreActivate').textContent = licenseLabel('apps', car);
@@ -119,7 +138,7 @@ function renderGarageShell() {
   const activeCars = g.cars.filter(hasAccess).length;
   const ended = g.cars.filter((c) => c.expired && !c.disabled).length;
   $('garageWelcomeText').textContent = g.cars.length
-    ? `${g.cars.length} ${g.cars.length === 1 ? 'car' : 'cars'} in your garage, ${activeCars} with store access.${ended ? ` The year of ${ended} ${ended === 1 ? 'car' : 'cars'} is over.` : ''}`
+    ? `${g.cars.length} ${g.cars.length === 1 ? 'car' : 'cars'} in your garage, ${activeCars} with store access.${ended ? ` The year of ${ended} ${ended === 1 ? 'car' : 'cars'} is over.` : ''}${lifetimeText() && `${lifetimeText()}.`}`
     : 'Everything begins in My Garage. Adding a car is free.';
 
   state.view = garageView(state.view);
@@ -221,7 +240,7 @@ function licenseLine(car, kind) {
   const left = licensesLeft(kind);
   const [pack] = packsOf(kind);
   let text = left ? `You have ${left} ${plural(left, 'license')}` : kind === 'apps' ? 'Needed for all apps' : 'Four-wheel drive only';
-  if (active) text = kind === 'xdrive' ? 'Active on this car' : car.until ? `Store access until ${esc(fmtDay(car.until))}` : 'Store access for life';
+  if (active) text = kind === 'xdrive' ? 'Active on this car' : car.until ? esc(accessText(car)) : `<strong>${accessText(car)}</strong>`;
   else if (kind === 'apps' && car.expired) text = `Store access ended on ${esc(fmtDay(car.until))}`;
   else if (waits) text = `${pack ? `${euro(pack.priceCents)}, ` : ''}after Custom Apps is active`;
   const button =
@@ -572,7 +591,8 @@ function renderLicensesView() {
   $('btnLicenseXdrivePage').classList.toggle('hidden', !xdrive || !car);
   $('licenseXdriveRow').classList.toggle('hidden', xdrive || !packsOf('xdrive').length);
   $('licenseXdrivePrice').textContent = packsOf('xdrive').length ? euro(packsOf('xdrive')[0].priceCents) : '';
-  let note = 'Each license is used on one car, by its VIN. You choose the car in My Garage.';
+  const keeps = lifetimeText() && `${lifetimeText()} and ${g.cars.filter(isLifetime).length > 1 ? 'need' : 'needs'} no new license.`;
+  let note = `Each license is used on one car, by its VIN. You choose the car in My Garage.${keeps}`;
   if (!pack) note = 'These licenses are not on sale right now.';
   else if (g.stopped) note = 'This pays again for the license whose money was returned.';
   else if (xdrive) note = 'It becomes active on this car by itself, right after the payment.';
