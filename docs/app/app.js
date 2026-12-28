@@ -48,7 +48,7 @@ const state = {
     termsVersion: '2026-12-20-v1',
     supportEmail: DEFAULT_SUPPORT_EMAIL,
   },
-  view: 'welcome', // 'welcome' | 'buy' | 'flash' | 'store' | 'usb' | 'help' | 'contact' | 'garage' | 'licenses'
+  view: 'welcome', // 'welcome' | 'buy' | 'flash' | 'store' | 'usb' | 'help' | 'contact' | 'garage' | 'licenses'; web: '' = firstPage() chooses
   isWeb: false,
   carId: '', // web: the car of My Garage whose store is open
   supportsDirectUsb: false,
@@ -515,6 +515,12 @@ function switchView(name) {
  * leaving CIC Hub, and a page that the phone had to load again opens where it was. */
 let goingBack = false;
 
+/** Before somebody signs in and after they sign out: the page is chosen again. */
+function forgetPlace() {
+  state.view = state.isWeb ? '' : 'welcome';
+  if (state.isWeb) history.replaceState(null, '');
+}
+
 function rememberPlace(open = false) {
   if (!state.isWeb || goingBack) return;
   const place = { view: state.view, carId: state.view in CAR_VIEWS ? state.carId : '', open };
@@ -531,7 +537,8 @@ function showPlace({ view, carId }) {
 }
 
 function onBrowserBack(e) {
-  const place = e.state || { view: 'welcome', carId: '', open: false };
+  // A place from before the sign in has no page: it is passed over
+  const place = e.state && e.state.view ? e.state : { view: state.view, carId: '', open: false };
   if (modalLocked) {
     history.forward(); // files are being written
     return;
@@ -1655,7 +1662,7 @@ async function handleSignOut() {
   state.catalogState = null;
   state.selectedEcosystemIds.clear();
   resetStore();
-  state.view = 'welcome';
+  forgetPlace();
   setGateMessage('vinGateMessage', '');
   setGateMessage('payGateMessage', '');
   setAuthMessage('');
@@ -1718,7 +1725,7 @@ function wireEvents() {
       } else {
         state.auth = await window.cicHub.signIn({ email, password, rememberMe });
       }
-      state.view = 'welcome';
+      forgetPlace();
       if (storeIsOpen()) {
         await Promise.all([loadCatalogAndRender(), refreshUsbDrives()]);
       } else {
@@ -2125,6 +2132,7 @@ async function init() {
   state.isWeb = Boolean(info.isWeb);
   state.supportsDirectUsb = Boolean(info.supportsDirectUsb);
   if (state.isWeb) {
+    state.view = '';
     state.targetMode = 'zip';
     document.body.classList.add('is-web');
     window.addEventListener('popstate', onBrowserBack);

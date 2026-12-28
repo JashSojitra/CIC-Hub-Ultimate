@@ -103,7 +103,7 @@
 
   async function inflateRaw(compressed) {
     if (typeof DecompressionStream !== 'function') {
-      throw new Error('This browser does not support Web DecompressionStream (update your browser).');
+      throw new Error('This browser is too old to download the apps. Please update it or open CIC Hub on another device.');
     }
     return await runStreamTransform(compressed, DecompressionStream, 'deflate-raw');
   }

@@ -577,6 +577,7 @@
         accountLoaded: Boolean(this.entitlements?.garage),
         accountError: this.accountError,
         rememberMe: this.getRememberMe(),
+        userId: this.session?.user?.id || '',
         fullName: this.entitlements?.user?.fullName || this.session?.user?.user_metadata?.full_name || '',
         email: this.entitlements?.user?.email || this.session?.user?.email || null,
         garage: this.entitlements?.garage || null,
