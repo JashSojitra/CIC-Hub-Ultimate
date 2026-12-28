@@ -16,20 +16,21 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 - **Clean USB Builder in your browser:** writes a FAT32 (MBR) stick directly in Chrome, Edge or Brave on a computer, or gives you a ready-to-copy ZIP in any browser, and verifies SHA-256 checksums on every package.
 - **Flash Plugin + VIN-Bound License:** cryptographically signed (`Ed25519`) per-VIN license (`license.lic`) issued automatically upon purchase.
 - **TBE Dev Custom Apps Suite (HDD-only installs & updates — zero Flash writes after Step 1):**
-  - **Live Cockpit** 1.5 *(Beta)*: Speed, RPM, temperatures, fuel, range and trip data live on the CIC screen, in two looks: Standard and Sport.
-  - **Sport Displays** 1.0 *(Beta)*: Power, torque, boost, rail pressure and temperatures, read from the engine and shown as large dials or large values.
+  - **Live Cockpit** 1.6 *(Beta)*: Speed, RPM, temperatures, fuel, range and trip data live on the CIC screen, in two looks: Standard and Sport.
+  - **Sport Displays** 1.1 *(Beta)*: Power, torque, boost, rail pressure and temperatures, read from the engine and shown as large dials or large values.
   - **Fault Memory** 2.0 *(Beta)*: Reads the fault codes of the control units and shows which are present and which are stored. It can also ask a control unit to clear them. Clearing does not repair the cause.
-  - **DPF Life** 1.0 *(Beta)*: Shows what the engine reports about its diesel particulate filter. It only reads and does not start a regeneration. The values are not confirmed in a car yet.
-  - **Mini View** 1.0 *(Beta)*: One or two values of your choice, such as speed or coolant temperature, next to the clock of the CIC menus.
-  - **Performance Timer** *(Beta)*: Acceleration timer for 0–100 km/h and split-speed runs.
-  - **Ambient Mode** *(Beta)*: A calm, dark screen for night driving: the clock, with speed, RPM and temperatures.
+  - **DPF Life** 1.1 *(Beta)*: Shows what the engine reports about its diesel particulate filter. It only reads and does not start a regeneration. The values are not confirmed in a car yet.
+  - **Mini View** 1.1 *(Beta)*: One or two values of your choice, such as speed or coolant temperature, next to the clock of the CIC menus.
+  - **Performance Timer** 1.1 *(Beta)*: Acceleration timer for 0–100 km/h and split-speed runs.
+  - **Ambient Mode** 1.1 *(Beta)*: A calm, dark screen for night driving: the clock, with speed, RPM and temperatures.
   - **Live Data Reader** *(Beta)*: Add-on for Live Cockpit. Runs in the background and supplies the data for pages 2 and 3.
   - **System Information** *(Beta)*: Shows which CIC hardware, software and coding you have, and whether Android Auto fits it. It only reads.
   - **Error Snake** *(Beta)*: Snake game for the rotary controller: collect trailers, dodge the warnings. The best score is saved. Only while parked.
   - **Freedoom** *(Beta)*: Retro FPS powered by Freedoom Phase 1 (BSD) and the open-source GPLv2 Doom engine. Only while parked.
-  - **xDrive Switch** *(Alpha; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
+  - **xDrive Switch** 1.1 *(Beta; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving: with xDrive off, DSC (stability control) and other 4x4 systems are switched off too. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
   - **Fuel Log** *(Alpha)*: Keeps your refuellings and works out consumption and cost. Exports to USB.
   - **Driving Log** *(Alpha)*: Records your trips in the background, with speed, RPM and temperatures. Exports to USB.
+  - **Service Mode** 1.0 *(Alpha)*: Injector values on the CIC screen, with a log. Its tests of the pumps, the fan, the battery and the brakes are not finished: please wait for the next version before you use them.
 - **Free Read-Only Compatibility Check:** available inside CIC Hub after creating an account (indicative check for OBD coding flags; zero Flash writes).
 - **Clean Stock Uninstall Tool:** removes both Flash plugin/license and HDD runtime/apps completely, restoring stock behavior.
 
