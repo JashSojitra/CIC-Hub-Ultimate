@@ -27,7 +27,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
   - **System Information** *(Beta)*: Shows which CIC hardware, software and coding you have, and whether Android Auto fits it. It only reads.
   - **Error Snake** *(Beta)*: Snake game for the rotary controller: collect trailers, dodge the warnings. The best score is saved. Only while parked.
   - **Freedoom** *(Beta)*: Retro FPS powered by Freedoom Phase 1 (BSD) and the open-source GPLv2 Doom engine. Only while parked.
-  - **xDrive Switch** 1.1 *(Beta; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving: with xDrive off, DSC (stability control) and other 4x4 systems are switched off too. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
+  - **xDrive Switch** 1.1 *(Beta; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving: with xDrive off, DSC (stability control) and ABS may not work. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
   - **Fuel Log** *(Alpha)*: Keeps your refuellings and works out consumption and cost. Exports to USB.
   - **Driving Log** *(Alpha)*: Records your trips in the background, with speed, RPM and temperatures. Exports to USB.
   - **Service Mode** 1.0 *(Alpha)*: Injector values on the CIC screen, with a log. Its tests of the pumps, the fan, the battery and the brakes are not finished: please wait for the next version before you use them.
