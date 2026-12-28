@@ -88,6 +88,20 @@ function resetGarage() {
 }
 
 /* ---------- Shell: menu, Welcome, the page that can be shown ---------- */
+/** Welcome comes by itself only once, to a new account. After that, signing in opens My Garage. */
+function firstPage() {
+  const key = `cichub_web_welcomed_v1:${state.auth.userId}`;
+  let page = 'garage';
+  try {
+    if (!myGarage().cars.length && !localStorage.getItem(key)) page = 'welcome';
+    localStorage.setItem(key, '1');
+  } catch {
+    // This browser keeps nothing: My Garage says too how to start
+  }
+  if (!history.state) history.replaceState({ view: page, carId: '', open: false }, ''); // Back finds it again
+  return page;
+}
+
 function garageView(name) {
   if (name === 'buy') return 'licenses';
   if (!(name in CAR_VIEWS)) return name;
@@ -135,13 +149,7 @@ function renderGarageShell() {
     : state.auth.email || 'Account';
   $('sidebarVin').textContent = g.cars.length === 1 ? '1 car' : `${g.cars.length} cars`;
 
-  const activeCars = g.cars.filter(hasAccess).length;
-  const ended = g.cars.filter((c) => c.expired && !c.disabled).length;
-  $('garageWelcomeText').textContent = g.cars.length
-    ? `${g.cars.length} ${g.cars.length === 1 ? 'car' : 'cars'} in your garage, ${activeCars} with store access.${ended ? ` The year of ${ended} ${ended === 1 ? 'car' : 'cars'} is over.` : ''}${lifetimeText() && `${lifetimeText()}.`}`
-    : 'Everything begins in My Garage. Adding a car is free.';
-
-  state.view = garageView(state.view);
+  state.view = garageView(state.view || firstPage());
   renderGarageView();
   renderLicensesView();
   $('supportEmailValue').textContent = getSupportEmail();
