@@ -13,7 +13,7 @@ const garage = {
 };
 
 const XDRIVE_RISK =
-  'I read the warning and the supported models on the xDrive Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving. I accept that it may not work on my car, and I use it at my own risk.';
+  'I read the warning and the supported models on the xDrive Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving, and that <strong>DSC (stability control) and other 4x4 systems are off too</strong> while xDrive is off. I accept that it may not work on my car, and I use it at my own risk.';
 
 // Told and accepted on its own, next to the Terms: what may not work, and that the coding is the buyer's part
 const APPS_RISK =
@@ -608,6 +608,7 @@ function renderLicensesView() {
   else if (car && pack.qty === 1) note = 'After the payment you compare the VIN once more and activate this car.';
   $('licenseNote').textContent = note;
   $('licenseYear').classList.toggle('hidden', xdrive || !pack);
+  $('licenseXdriveWarning').classList.toggle('hidden', !xdrive || !pack);
   $('licenseYearPack').classList.toggle('hidden', xdrive || !pack || pack.qty === 1);
   $('licenseDiscount').classList.toggle('hidden', !pack || xdrive || pack.qty !== 1);
   $('licenseVoucher').classList.toggle('hidden', xdrive);
