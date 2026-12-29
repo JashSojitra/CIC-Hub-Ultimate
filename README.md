@@ -27,7 +27,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
   - **System Information** *(Beta)*: Shows which CIC hardware, software and coding you have, and whether Android Auto fits it. It only reads.
   - **Error Snake** *(Beta)*: Snake game for the rotary controller: collect trailers, dodge the warnings. The best score is saved. Only while parked.
   - **Freedoom** *(Beta)*: Retro FPS powered by Freedoom Phase 1 (BSD) and the open-source GPLv2 Doom engine. Only while parked.
-  - **xDrive Switch** 1.1 *(Beta; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving: with xDrive off, DSC (stability control) and ABS may not work. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
+  - **AWD Switch** 1.1 *(Beta; Paid add-on · €6 + tax)*: Rear-wheel drive for snow play, drifting and sliding, from the CIC screen. Not for daily driving: with xDrive off, DSC (stability control) and ABS may not work. [Read the warning first](https://tbogdane.github.io/CIC-Hub-Ultimate/#xdrive-switch).
   - **Fuel Log** *(Alpha)*: Keeps your refuellings and works out consumption and cost. Exports to USB.
   - **Driving Log** *(Alpha)*: Records your trips in the background, with speed, RPM and temperatures. Exports to USB.
   - **Service Mode** 1.0 *(Alpha)*: Injector values on the CIC screen, with a log. Its tests of the pumps, the fan, the battery and the brakes are not finished: please wait for the next version before you use them.
@@ -40,7 +40,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 
 - **Custom Apps License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €85, 10 for €160, 15 for €230, + tax.
 - One payment, nothing renews by itself. Includes 1 year of store access for each car, from the day you activate its license: all apps and updates. Installed apps keep working after that.
-- **xDrive Switch: €6 + tax** for each car that has Custom Apps, no end date.
+- **AWD Switch, for cars with xDrive: €6 + tax** for each car that has Custom Apps, no end date.
 - Payments, VAT/sales tax, and invoices are handled securely by **Polar.sh** (Merchant of Record).
 - One account holds several cars. A license stays on the 17-character VIN for which you activate it.
 
