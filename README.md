@@ -26,74 +26,81 @@
 
 <table>
   <tr>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-live-cockpit"><img src="docs/screens/screen-cockpit.webp" alt="Live Cockpit on the CIC screen" width="100%"></a><br>
       <b>Live Cockpit</b><br>Speed, RPM, temperatures, fuel, range and trip, live.
     </td>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-sport-displays"><img src="docs/screens/screen-gauges.webp" alt="Sport Displays on the CIC screen" width="100%"></a><br>
       <b>Sport Displays</b><br>Power and torque dials, with boost and temperatures.
     </td>
-    <td width="33%" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-fault-codes"><img src="docs/screens/screen-faults.webp" alt="Fault Memory on the CIC screen" width="100%"></a><br>
       <b>Fault Memory</b><br>Reads the fault codes of the control units and can ask to clear them.
     </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-perf-timer"><img src="docs/screens/screen-timer.webp" alt="Performance Timer on the CIC screen" width="100%"></a><br>
       <b>Performance Timer</b><br>0-100 km/h and split speeds.
     </td>
-    <td width="33%" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-ambient"><img src="docs/screens/screen-clock.webp" alt="Ambient Mode on the CIC screen" width="100%"></a><br>
       <b>Ambient Mode</b><br>A dark clock for the night, with speed, RPM and temperatures.
     </td>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-mini-view"><img src="docs/screens/screen-mini-view.webp" alt="Mini View on the CIC screen" width="100%"></a><br>
       <b>Mini View</b><br>One or two car values next to the clock of the CIC menus.
     </td>
   </tr>
   <tr>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-xdrive-switch"><img src="docs/screens/screen-xdrive-switch.webp" alt="AWD Switch on the CIC screen" width="100%"></a><br>
       <b>AWD Switch</b><br>Rear-wheel drive for snow play, drifting and sliding. Sold separately.
     </td>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-dpf-life"><img src="docs/screens/screen-dpf-life.webp" alt="DPF Life on the CIC screen" width="100%"></a><br>
       <b>DPF Life</b><br>What the engine reports about its diesel particulate filter. Only reads.
     </td>
-    <td width="33%" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-system-info"><img src="docs/screens/screen-system-info.webp" alt="System Information on the CIC screen" width="100%"></a><br>
       <b>System Information</b><br>The hardware, software and coding of your CIC.
     </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-live-data"><img src="docs/screens/screen-live-data.webp" alt="Live Data Reader on the CIC screen" width="100%"></a><br>
       <b>Live Data Reader</b><br>Add-on for Live Cockpit. Supplies the data for its pages 2 and 3.
     </td>
-    <td width="33%" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-bmw-error-snake"><img src="docs/screens/screen-error-snake.webp" alt="Error Snake on the CIC screen" width="100%"></a><br>
       <b>Error Snake</b><br>Collect trailers, dodge the warnings. Only while parked.
     </td>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-freedoom"><img src="docs/screens/screen-freedoom.webp" alt="Freedoom on the CIC screen" width="100%"></a><br>
       <b>Freedoom</b><br>Free retro shooter for the rotary controller. Only while parked.
     </td>
   </tr>
   <tr>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-fuel-log"><img src="docs/screens/screen-fuel-log.webp" alt="Fuel Log on the CIC screen" width="100%"></a><br>
       <b>Fuel Log</b><br>Alpha. Keeps your refuellings, consumption and fuel cost.
     </td>
-    <td width="33%" valign="top">
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-driving-log"><img src="docs/screens/screen-driving-log.webp" alt="Driving Log on the CIC screen" width="100%"></a><br>
       <b>Driving Log</b><br>Alpha. Records your trips and exports them to USB.
     </td>
-    <td width="33%" valign="top">
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-service-mode"><img src="docs/screens/screen-service-mode.webp" alt="Service Mode on the CIC screen" width="100%"></a><br>
       <b>Service Mode</b><br>Alpha. Injector values, with a log.
     </td>
+    <td width="50%"></td>
   </tr>
 </table>
 
