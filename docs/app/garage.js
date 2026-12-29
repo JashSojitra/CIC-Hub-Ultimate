@@ -13,7 +13,7 @@ const garage = {
 };
 
 const XDRIVE_RISK =
-  'I read the warning and the supported models on the xDrive Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving, and that with xDrive off <strong>DSC (stability control) and ABS may not work</strong>. I accept that the app may not work on my car, and I use it at my own risk.';
+  'I read the warning and the supported models on the AWD Switch page of this car. I know it is made for snow play, drifting and sliding, not for daily driving, and that with xDrive off <strong>DSC (stability control) and ABS may not work</strong>. I accept that the app may not work on my car, and I use it at my own risk.';
 
 // Told and accepted on its own, next to the Terms: what may not work, and that the coding is the buyer's part
 const APPS_RISK =
@@ -197,7 +197,7 @@ function unlockApp(app) {
 }
 
 /* ---------- A license for one car: use one that is left, or buy it ---------- */
-const LICENSE_OF = { apps: ['customApps', 'Custom Apps'], xdrive: ['xdrive', 'xDrive Switch'] };
+const LICENSE_OF = { apps: ['customApps', 'Custom Apps'], xdrive: ['xdrive', 'AWD Switch'] };
 
 function licensesLeft(kind) {
   return Math.max(0, Number(myGarage().balance[LICENSE_OF[kind][0]]));
@@ -226,7 +226,7 @@ function licenseTiles(withCars = false) {
   const tiles = [
     ...(withCars ? [[cars.length, plural(cars.length, 'Car'), `${cars.filter((c) => hasAccess(c) && !c.disabled).length} active`]] : []),
     [licensesLeft('apps'), 'Custom Apps', `${plural(licensesLeft('apps'), 'license')} left`],
-    ...(balance.xdrive > 0 ? [[balance.xdrive, 'xDrive Switch', `${plural(balance.xdrive, 'license')} left`]] : []),
+    ...(balance.xdrive > 0 ? [[balance.xdrive, 'AWD Switch', `${plural(balance.xdrive, 'license')} left`]] : []),
   ];
   return tiles
     .map(
@@ -239,7 +239,7 @@ function licenseTiles(withCars = false) {
     .join('');
 }
 
-/** One line of a car: Custom Apps or xDrive Switch, what its state is and the one button that changes it. */
+/** One line of a car: Custom Apps or AWD Switch, what its state is and the one button that changes it. */
 function licenseLine(car, kind) {
   const { stopped } = myGarage();
   const [, name] = LICENSE_OF[kind];
@@ -453,7 +453,7 @@ function carBlock(car) {
       </div>`;
 }
 
-/** Custom Apps for a car without it or whose year is over, xDrive Switch for a car that has Custom Apps. */
+/** Custom Apps for a car without it or whose year is over, AWD Switch for a car that has Custom Apps. */
 function openActivation(car) {
   const xdrive = hasAccess(car);
   const kind = xdrive ? 'xdrive' : 'apps';
@@ -507,7 +507,7 @@ async function activateCar(car, xdrive) {
   showReady(now, xdrive ? 'xdrive' : 'apps');
 }
 
-/** A car just got Custom Apps or xDrive Switch. */
+/** A car just got Custom Apps or AWD Switch. */
 function showReady(car, kind, more = '') {
   if (state.carId === car.id) loadCatalogAndRender(); // the open store has new apps now
   openModal({
@@ -515,7 +515,7 @@ function showReady(car, kind, more = '') {
     bodyHtml:
       carBlock(car) +
       (kind === 'xdrive'
-        ? '<p><strong>xDrive Switch is active</strong> on this car. Add it to the USB stick from its store.</p>'
+        ? '<p><strong>AWD Switch is active</strong> on this car. Add it to the USB stick from its store.</p>'
         : '<p><strong>Custom Apps is active</strong> on this car. In its store, start with <strong>Install Custom Apps Flash</strong>, then choose the apps. Flash already installed? Go straight to the apps.</p>') +
       more,
     actions: [
@@ -568,9 +568,9 @@ function renderLicensesView() {
   const { kind, car, packs, pack } = saleNow();
   const xdrive = kind === 'xdrive';
   const again = Boolean(car && car.expired);
-  $('licenseTitle').textContent = xdrive ? 'Buy xDrive Switch' : again ? 'Renew Store Access' : 'Buy License';
+  $('licenseTitle').textContent = xdrive ? 'Buy AWD Switch' : again ? 'Renew Store Access' : 'Buy License';
   $('licenseIntro').textContent = xdrive
-    ? 'For one car. One payment, no subscription.'
+    ? 'For one car with xDrive. One payment, no subscription.'
     : 'One Custom Apps license for each car. One payment, nothing renews by itself.';
   $('licenseTiles').innerHTML = licenseTiles();
   $('licenseTiles').classList.toggle('hidden', xdrive || !(licensesLeft('apps') || licensesLeft('xdrive')));
@@ -582,7 +582,7 @@ function renderLicensesView() {
   $('licensePacks').innerHTML = packs
     .map((p) => {
       const saved = one ? one.priceCents * p.qty - p.priceCents : 0;
-      const title = xdrive ? 'xDrive Switch' : p.qty === 1 ? '1 car' : `${p.qty} cars`;
+      const title = xdrive ? 'AWD Switch' : p.qty === 1 ? '1 car' : `${p.qty} cars`;
       const text = p.qty === 1 ? 'one car' : `${euro(Math.round(p.priceCents / p.qty))} per car${saved > 0 ? `, you save ${euro(saved)}` : ''}`;
       return `<button type="button" class="web-mode-btn${p.id === pack.id ? ' active' : ''}" aria-pressed="${p.id === pack.id}"><div class="item-title">${title}</div><div class="pack-price">${euro(p.priceCents)}</div><div class="item-meta">${text}</div></button>`;
     })
@@ -618,7 +618,7 @@ function renderLicensesView() {
   $('licenseHistoryBlock').classList.toggle('hidden', !g.orders.length);
   $('licenseHistory').innerHTML = g.orders
     .map((o) => {
-      const what = [o.customApps && `${o.customApps} × Custom Apps`, o.xdrive && `${o.xdrive} × xDrive Switch`].filter(Boolean).join(' + ');
+      const what = [o.customApps && `${o.customApps} × Custom Apps`, o.xdrive && `${o.xdrive} × AWD Switch`].filter(Boolean).join(' + ');
       const forCar = o.xdrive && findCar(o.carId);
       return `<div class="surface-row"><div class="item-info"><div class="item-title">${esc(what)}</div><div class="item-meta">${forCar ? `${esc(carName(forCar))} · ` : ''}${esc(fmtDay(o.paidAt))} · Order ${esc(o.id.slice(0, 8))}</div><button type="button" class="link-btn" data-confirmation="${esc(o.id)}">Save Confirmation</button></div><span class="mono-meta ${o.status === 'paid' ? 'ok' : 'warn'}">${euro(o.priceCents)} · ${o.status === 'paid' ? 'Paid' : 'Returned'}</span></div>`;
     })
@@ -655,7 +655,7 @@ function saveConfirmation(order) {
     `Order: ${order.id}`,
     `Paid: ${fmtDay(order.paidAt)}${order.status === 'paid' ? '' : ' (returned)'}`,
     `Account: ${state.auth.email}`,
-    order.customApps ? `Bought: Custom Apps license for ${order.customApps === 1 ? '1 car' : `${order.customApps} cars`}` : `Bought: xDrive Switch${car ? ` for ${carName(car)}, VIN ${car.vin}` : ''}`,
+    order.customApps ? `Bought: Custom Apps license for ${order.customApps === 1 ? '1 car' : `${order.customApps} cars`}` : `Bought: AWD Switch${car ? ` for ${carName(car)}, VIN ${car.vin}` : ''}`,
     ...(order.customApps ? ['Store access: 1 year for each car, from the day its license is activated. It does not renew by itself.'] : []),
     `Price: ${euro(order.priceCents)} + tax. The tax and the final amount are on the invoice.`,
     'Seller: Polar Software, Inc. (Polar.sh), Merchant of Record. The invoice comes by email.',
