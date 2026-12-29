@@ -19,6 +19,8 @@ const XDRIVE_RISK =
 const APPS_RISK =
   'I know that the apps are in <strong>BETA</strong> and that on some cars they work only in part or not at all. I know that my CIC may need coding, in general at least <code>REMOTE_HMI</code>, that I do this myself, and that some older CIC software does not work (see How To).';
 
+const CLOSED = 'New registrations are closed for the moment.';
+
 // The pages of a car. true = only when the car has Custom Apps.
 const CAR_VIEWS = { store: false, xdrive: false, flash: true, usb: true, issues: true };
 
@@ -30,6 +32,11 @@ function myGarage() {
 function findCar(carId) {
   const g = myGarage();
   return (g && g.cars.find((c) => c.id === carId)) || null;
+}
+
+/** The server sells nothing now. Customers use what they have. */
+function salesClosed() {
+  return !myGarage().salesOpen;
 }
 
 /** The car whose store is open. */
@@ -123,13 +130,13 @@ function renderGarageShell() {
       ? ['This car is disabled', `Its apps cannot be downloaded. Write to ${getSupportEmail()}.`]
       : car.customApps
         ? ['Downloads are stopped', `A payment of this account was returned. Write to ${getSupportEmail()}.`]
-        : ['This car has no Custom Apps yet', 'You can look at every app. To download them, this car needs a Custom Apps license.'];
+        : ['This car has no Custom Apps yet', `You can look at every app. To download them, this car needs a Custom Apps license.${noneToGet('apps') ? ` ${CLOSED}` : ''}`];
     $('storeLockedTitle').textContent = title;
     $('storeLockedText').textContent = text;
   }
   $('storeAccess').classList.toggle('hidden', !active);
   $('storeAddLinks').classList.toggle('hidden', !active);
-  $('btnStoreActivate').classList.toggle('hidden', Boolean(car && (hasAccess(car) || car.disabled || g.stopped)));
+  $('btnStoreActivate').classList.toggle('hidden', Boolean(car && (hasAccess(car) || car.disabled || g.stopped || noneToGet('apps'))));
   if (car) $('btnStoreActivate').textContent = licenseLabel('apps', car);
 
   $('sidebarEmail').textContent = state.auth.fullName
@@ -138,6 +145,7 @@ function renderGarageShell() {
   $('sidebarVin').textContent = g.cars.length === 1 ? '1 car' : `${g.cars.length} cars`;
 
   state.view = garageView(state.view || firstPage());
+  $('garageStepBuy').textContent = salesClosed() ? CLOSED : 'Custom Apps for one car or more. AWD Switch is extra.';
   renderGarageView();
   renderLicensesView();
   $('supportEmailValue').textContent = getSupportEmail();
@@ -191,6 +199,11 @@ function licensesLeft(kind) {
   return Math.max(0, Number(myGarage().balance[LICENSE_OF[kind][0]]));
 }
 
+/** No license waits in the account and none can be bought. */
+function noneToGet(kind) {
+  return salesClosed() && !licensesLeft(kind);
+}
+
 function licenseLabel(kind, car) {
   if (licensesLeft(kind)) return 'Activate';
   const [pack] = packsOf(kind);
@@ -236,6 +249,7 @@ function licenseLine(car, kind) {
   const [pack] = packsOf(kind);
   let text = left ? `You have ${left} ${plural(left, 'license')}` : kind === 'apps' ? 'Needed for all apps' : 'Four-wheel drive only';
   if (active) text = kind === 'xdrive' ? 'Active on this car' : '<strong>Lifetime license</strong>';
+  else if (noneToGet(kind)) text = kind === 'xdrive' ? 'Not on sale for the moment' : CLOSED;
   else if (waits) text = `${pack ? `${euro(pack.priceCents)}, ` : ''}after Custom Apps is active`;
   const button =
     active || waits || car.disabled || stopped || !(left || pack)
@@ -305,7 +319,7 @@ function renderGarageView() {
         ? `Your bank is checking a payment of this account. Until it has decided, the unused licenses of that payment wait and nothing new can be bought. Your active cars keep working. A mistake? Write to ${getSupportEmail()}.`
         : ''
   );
-  $('btnSettle').classList.toggle('hidden', !g.stopped);
+  $('btnSettle').classList.toggle('hidden', !g.stopped || salesClosed());
   $('garageSearch').classList.toggle('hidden', g.cars.length < 7);
   const q = g.cars.length < 7 ? '' : garage.search.toLowerCase().trim();
   const cars = g.cars.filter((c) => !q || `${c.model} ${c.engine} ${c.year} ${c.vin}`.toLowerCase().includes(q));
@@ -552,12 +566,19 @@ function renderLicensesView() {
   const g = myGarage();
   const { kind, car, packs, pack } = saleNow();
   const xdrive = kind === 'xdrive';
+  const closed = salesClosed();
   $('licenseTitle').textContent = xdrive ? 'Buy AWD Switch' : 'Buy License';
   $('licenseIntro').textContent = xdrive
     ? 'For one car with xDrive. One payment, no subscription.'
     : 'One Custom Apps license for each car. One payment, no subscription.';
   $('licenseTiles').innerHTML = licenseTiles();
   $('licenseTiles').classList.toggle('hidden', xdrive || !(licensesLeft('apps') || licensesLeft('xdrive')));
+  $('licenseIntro').classList.toggle('hidden', closed);
+  $('licenseNote').classList.toggle('hidden', closed);
+  $('licenseClosed').classList.toggle('hidden', !closed);
+  document.querySelectorAll('#view-licenses [data-only-to-pay]').forEach((el) => el.classList.toggle('hidden', closed));
+  // A free code still works, and it needs only the Terms
+  $('licenseChecks').classList.toggle('hidden', closed && (xdrive || $('freeCodeForm').classList.contains('hidden')));
   $('licenseCar').innerHTML = car ? carBlock(car) : '';
   $('licenseCar').classList.toggle('hidden', !car);
 
@@ -594,7 +615,7 @@ function renderLicensesView() {
   $('licenseForeverPack').classList.toggle('hidden', xdrive || !pack || pack.qty === 1);
   $('licenseDiscount').classList.toggle('hidden', !pack || xdrive || pack.qty !== 1);
   $('licenseVoucher').classList.toggle('hidden', xdrive);
-  $('btnBuyPack').textContent = pack ? `Buy for ${euro(pack.priceCents)} + tax` : 'Not on sale';
+  $('btnBuyPack').textContent = pack ? `Buy for ${euro(pack.priceCents)} + tax` : closed ? $('licenseTitle').textContent : 'Not on sale';
   updateBuyButton();
 
   $('licenseHistoryBlock').classList.toggle('hidden', !g.orders.length);
@@ -819,7 +840,10 @@ function wireGarageEvents() {
   $('btnLicenseGarage').addEventListener('click', () => switchView('garage'));
   document.querySelectorAll('[data-license-check]').forEach((c) => c.addEventListener('change', updateBuyButton));
   $('btnBuyPack').addEventListener('click', buyPack);
-  $('btnToggleFreeCode').addEventListener('click', () => $('freeCodeForm').classList.toggle('hidden'));
+  $('btnToggleFreeCode').addEventListener('click', () => {
+    $('freeCodeForm').classList.toggle('hidden');
+    renderLicensesView();
+  });
   $('freeCodeForm').addEventListener('submit', (e) => {
     e.preventDefault();
     applyFreeCode();

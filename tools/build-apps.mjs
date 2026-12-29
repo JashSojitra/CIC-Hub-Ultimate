@@ -8,8 +8,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Nobody can buy for the moment: no prices, and every app says it. false = the prices come back. */
+const CLOSED = true;
 const LICENSE_PRICE = '&euro;20 + tax';
 const ADDON_PRICE = '&euro;6 + tax';
+const CLOSED_TEXT = 'New registrations are closed for the moment.';
 const CHANNELS = [
   ['stable', 'Stable', ''],
   ['beta', 'Beta', 'Usable, still being improved. What you see depends on your car.'],
@@ -117,7 +120,7 @@ const card = (a) => `
                 : `<div class="app-cover app-cover-none" aria-hidden="true">${esc(a.name)}</div>`}
               <h3><a href="#app-${a.id}">${esc(a.name)}</a></h3>
               <p>${esc(a.description)}</p>
-              <p class="app-state">${esc(state(a))}${a.addon ? ` &middot; Paid add-on &middot; ${ADDON_PRICE}` : ''}</p>
+              <p class="app-state">${esc(state(a))}${a.addon ? ` &middot; Paid add-on${CLOSED ? '' : ` &middot; ${ADDON_PRICE}`}` : ''}</p>
             </article>`;
 
 const dialog = (a) => `
@@ -147,8 +150,8 @@ const dialog = (a) => `
           </div>` : ''}
           <div class="app-buy">
             <p>${a.addon
-              ? `<strong>Paid add-on: ${ADDON_PRICE}</strong>, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.`
-              : `<strong>Included in the Custom Apps license: ${LICENSE_PRICE}</strong> for one car. Bought inside the CIC Hub app.`}</p>
+              ? CLOSED ? `<strong>Paid add-on</strong> for cars that have Custom Apps. ${CLOSED_TEXT}` : `<strong>Paid add-on: ${ADDON_PRICE}</strong>, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.`
+              : CLOSED ? `<strong>Included in the Custom Apps license.</strong> ${CLOSED_TEXT}` : `<strong>Included in the Custom Apps license: ${LICENSE_PRICE}</strong> for one car. Bought inside the CIC Hub app.`}</p>
             <a class="btn btn-accent btn-auto" href="./app/">Open CIC Hub</a>
           </div>
         </div>

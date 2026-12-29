@@ -349,6 +349,17 @@ figcaption a {
   gap: 10px;
 }
 
+/* While nobody can register: the button to sign in, and under it why there is no price */
+.hero-closed {
+  flex-direction: column;
+  max-width: 300px;
+}
+
+.hero-closed p {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
 /* The menu of the car: a list on each side, a frame, a screen. On a large window it is wider than the text. */
 .hero-screen {
   --half: min(680px, 50vw - var(--gutter));
@@ -1671,6 +1682,9 @@ body:has(dialog[open]) {
   .hero-actions {
     flex-direction: column;
     align-self: stretch;
+  }
+  .hero-closed {
+    max-width: none;
   }
   .apps-grid,
   .planned,
