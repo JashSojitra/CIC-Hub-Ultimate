@@ -20,8 +20,8 @@ window.CIC_LEGAL_DOCS = {
       <p><strong>The year of a car starts on the day you activate its license</strong>, not on the day you pay. Licenses you have not used yet lose no time.</p>
       <p><strong>Nothing renews by itself</strong> and you are not charged again. When the year of a car is over, its store tells you. New apps and updates are then closed for that car. You can still uninstall, and you can still download the apps this car had before, in the version of the last day. To open the store again, you use a new license for the car. Its new year starts on that day.</p>
       <p>Licenses bought in the <strong>CIC Hub app for Windows</strong> have no end date. Nothing changes for them.</p>
-      <h4>3. xDrive Switch</h4>
-      <p>xDrive Switch is a separate add-on. It is paid once per car, has no end date and works only on a car that has Custom Apps. Its updates come through the store, so they need store access. Its page shows the supported models and a warning. Read both before you buy.</p>
+      <h4>3. AWD Switch</h4>
+      <p>AWD Switch is a separate add-on for cars with xDrive. It is paid once per car, has no end date and works only on a car that has Custom Apps. Its updates come through the store, so they need store access. Its page shows the supported models and a warning. Read both before you buy.</p>
       <h4>4. One License, One VIN</h4>
       <p>You choose the car when you activate the license, by its 17-character VIN. <strong>After that the VIN cannot be changed and the license cannot be moved to another car.</strong> Compare the VIN with the car first. If the CIC in your car comes from another car, enter the VIN that is stored in the CIC.</p>
       <p>Licenses you have not used stay in your account and have no end date. They cannot be exchanged for money or moved to another account.</p>
@@ -67,7 +67,7 @@ window.CIC_LEGAL_DOCS = {
       <h4>3. Your Legal Rights</h4>
       <p>Nothing here takes away a right that the consumer law of your country gives you. If something you bought is not as described, write to <code>tbogdane.co@gmail.com</code>, so that we can repair it.</p>
       <h4>4. Payment Disputes</h4>
-      <p>Write to us before you open a dispute at your bank, we can often help faster. While a bank checks a payment, its unused licenses wait and the account cannot buy more. When a payment is returned, its licenses are taken back and xDrive Switch is removed from its car. If Custom Apps licenses of that payment were already used, activations and downloads of the account stop until it is settled.</p>
+      <p>Write to us before you open a dispute at your bank, we can often help faster. While a bank checks a payment, its unused licenses wait and the account cannot buy more. When a payment is returned, its licenses are taken back and AWD Switch is removed from its car. If Custom Apps licenses of that payment were already used, activations and downloads of the account stop until it is settled.</p>
     `,
   },
   privacy: {

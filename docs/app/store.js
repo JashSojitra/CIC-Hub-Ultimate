@@ -376,7 +376,7 @@ async function checkPurchase(appId) {
 }
 
 /* ---------- App page ---------- */
-/** The app page is a window over the App Store, or the whole view with `inView` (xDrive Switch). */
+/** The app page is a window over the App Store, or the whole view with `inView` (AWD Switch). */
 function openAppPage(appId, { toFeedback = false, inView = false } = {}) {
   if (!findApp(appId)) return;
   store.page = {
@@ -416,7 +416,7 @@ function closeAppPage() {
   if ($('appPagePanel')) $('appPagePanel').classList.add('hidden');
 }
 
-/** Menu entry and view of xDrive Switch. Both follow the catalog of the server. */
+/** Menu entry and view of AWD Switch. Both follow the catalog of the server. */
 function renderXdriveView() {
   const paid = storeIsOpen();
   const inStore = Boolean(findApp(XDRIVE_ID));

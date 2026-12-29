@@ -306,7 +306,7 @@
               <span>App Store</span>
             </button>
 
-            <!-- Shown only when the store has xDrive Switch (renderXdriveView in store.js) -->
+            <!-- Shown only when the store has AWD Switch (renderXdriveView in store.js) -->
             <button class="nav-btn hidden" id="navXdrive" data-view="xdrive">
               <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="3" height="5" rx="1"/>
@@ -315,7 +315,7 @@
                 <rect x="14" y="12" width="3" height="5" rx="1"/>
                 <path d="M6 5.5h8M6 14.5h8M10 5.5v9"/>
               </svg>
-              <span>xDrive Switch</span>
+              <span>AWD Switch</span>
             </button>
 
             <button class="nav-btn hidden" data-view="usb" data-paid-only="1">
@@ -395,7 +395,7 @@
               </div>
               <ol class="garage-steps">
                 <li><strong>Add your car</strong><span>Model, year, engine and VIN.</span></li>
-                <li><strong>Buy a license</strong><span>Custom Apps for one car or more. xDrive Switch is extra.</span></li>
+                <li><strong>Buy a license</strong><span>Custom Apps for one car or more. AWD Switch is extra.</span></li>
                 <li><strong>Activate it</strong><span>One license for one car, by its VIN.</span></li>
                 <li><strong>Open its store</strong><span>Choose the apps and write the USB stick.</span></li>
               </ol>
@@ -515,7 +515,7 @@
             <div class="surface" id="licenseXdriveRow">
               <div class="surface-row">
                 <div class="item-info">
-                  <div class="item-title">xDrive Switch: <span id="licenseXdrivePrice"></span> per car</div>
+                  <div class="item-title">AWD Switch, for cars with xDrive: <span id="licenseXdrivePrice"></span> per car</div>
                   <div class="item-desc">For cars with four-wheel drive that have Custom Apps. You buy it in My Garage, at the car that gets it.</div>
                 </div>
                 <button type="button" class="btn btn-ghost btn-sm" id="btnLicenseGarage">Open My Garage</button>
@@ -655,12 +655,12 @@
           </div>
         </section>
 
-        <!-- xDrive Switch: the app page (#appPagePanel) moves in here while this view is open -->
+        <!-- AWD Switch: the app page (#appPagePanel) moves in here while this view is open -->
         <section class="view" id="view-xdrive">
           <div class="page" id="xdriveHost">
             <div class="surface buy-card-pad hidden" id="xdriveNeedsLicense">
-              <h1>xDrive Switch</h1>
-              <p>xDrive Switch is a paid add-on. You need the Custom Apps license for your VIN first.</p>
+              <h1>AWD Switch</h1>
+              <p>AWD Switch is a paid add-on for cars with xDrive. You need the Custom Apps license for your VIN first.</p>
               <button type="button" class="btn btn-primary" id="btnXdriveLicense">Buy License</button>
             </div>
           </div>
@@ -1077,10 +1077,10 @@
   <script defer src="./web-auth-service.js?v=feeb480e"></script>
   <script defer src="./web-usb-service.js?v=3c6db1cf"></script>
   <script defer src="./web-bridge.js?v=d637471e"></script>
-  <script defer src="./legal-content.js?v=f7b47d1e"></script>
-  <script defer src="./store.js?v=64820266"></script>
+  <script defer src="./legal-content.js?v=af2d337f"></script>
+  <script defer src="./store.js?v=d1b41437"></script>
   <script defer src="./issues.js?v=1051eba0"></script>
-  <script defer src="./garage.js?v=c0abb568"></script>
+  <script defer src="./garage.js?v=0d70d200"></script>
   <script defer src="./app.js?v=8b672ec1"></script>
 </body>
 </html>
