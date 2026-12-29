@@ -61,7 +61,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 
 Already have Custom Apps? Open CIC Hub, make the Flash stick and the apps stick again. The update is included in your license.
 
-Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. Your license stays valid, it has no end date. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
+Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. Your license is lifetime, it has no end date. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
 
 ---
 
