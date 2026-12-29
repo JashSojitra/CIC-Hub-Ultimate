@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en" class="registrations-closed">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://uuvxofdjzbltyxcyqukg.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="shortcut icon" href="./icon.ico" />
+  <link rel="preconnect" href="https://uuvxofdjzbltyxcyqukg.supabase.co" crossorigin />
+  <title>CIC Hub Web — Custom Apps &amp; USB Installer</title>
+  <link rel="preload" as="font" type="font/woff2" href="./source-sans-3.woff2" crossorigin />
+  <link rel="stylesheet" href="./styles.css?v=b7a59eba" />
+</head>
+<body>
+  <!-- Live Desktop Update Banner (controlled from Admin Panel) -->
+  <div class="update-banner hidden" id="updateBanner" role="status">
+    <div class="update-banner-copy">
+      <strong id="updateBannerTitle">Update available</strong>
+      <span id="updateBannerNotes"></span>
+    </div>
+    <div class="update-banner-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btnDownloadUpdate">Download Update &nearr;</button>
+      <button type="button" class="update-dismiss" id="btnDismissUpdate" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
+
+  <!-- Global Maintenance Gate (shown immediately when Admin pauses servers) -->
+  <div class="auth-gate hidden" id="maintenanceGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <h1>Scheduled Maintenance</h1>
+        <p id="maintenanceGateMessage">CIC Hub is temporarily offline for scheduled maintenance. Please try again shortly.</p>
+      </div>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary btn-full" id="btnRetryMaintenance">Check Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Gate (shown when signed out) -->
+  <div class="auth-gate hidden" id="authGate">
+    <div class="auth-screens" aria-hidden="true">
+      <div>
+        <img src="./screen-timer.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-gauges.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-cockpit.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-awd.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-faults.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-clock.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-dpf.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-mini.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-snake.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-fuel.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-trip.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <!-- The same again, so that the row goes on without an end -->
+        <img src="./screen-timer.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-gauges.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-cockpit.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-awd.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-faults.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-clock.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-dpf.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-mini.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-snake.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-fuel.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+        <img src="./screen-trip.webp" alt="" width="1280" height="480" loading="lazy" fetchpriority="low" />
+      </div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <h1>CIC Hub <span class="beta-tag">BETA</span></h1>
+        <p id="authSubtitle">Sign in to access custom apps for your CIC infotainment system.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabSignIn" data-auth-mode="signin">Sign In</button>
+        <button class="auth-tab" id="tabSignUp" data-auth-mode="signup">Create Account</button>
+      </div>
+      <p class="auth-closed">New registrations are closed for the moment.</p>
+
+      <form class="auth-form" id="authForm" novalidate>
+        <div class="hidden" id="signUpNameWrap">
+          <label class="field">
+            <span>Full Name</span>
+            <input type="text" id="authFullName" maxlength="120" autocomplete="name" placeholder="Your full name" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" required />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="authPassword" autocomplete="current-password" placeholder="Min. 8 characters" required />
+        </label>
+
+        <div class="vin-fields hidden" id="vinFields">
+          <label class="field">
+            <span>Vehicle VIN (17 characters)</span>
+            <input type="text" id="authVin" maxlength="25" placeholder="17-character VIN" spellcheck="false" />
+          </label>
+
+          <label class="field">
+            <span>Confirm VIN</span>
+            <input type="text" id="authVinConfirm" maxlength="25" placeholder="Re-enter VIN to confirm" spellcheck="false" />
+          </label>
+
+          <p class="field-hint warn-hint">Double-check all 17 characters. Your VIN is permanently bound after license issuance — it cannot be changed later and digital licenses are non-refundable.</p>
+        </div>
+
+        <label class="web-remember-row hidden" id="authRememberWrap">
+          <input type="checkbox" id="chkRememberMe" checked />
+          <span>Keep me signed in on this browser</span>
+        </label>
+
+        <div class="form-msg hidden" id="authMessage"></div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="btnAuthSubmit">Sign In</button>
+      </form>
+
+      <div class="auth-foot auth-foot-split">
+        <button class="link-btn" id="btnForgotPassword">Forgot password?</button>
+        <button class="link-btn" id="btnResendConfirm">Resend confirmation email</button>
+      </div>
+
+      <div class="legal-foot-links">
+        <button type="button" class="link-btn" data-legal-tab="terms">Terms</button>
+        <button type="button" class="link-btn" data-legal-tab="refunds">Refunds</button>
+        <button type="button" class="link-btn" data-legal-tab="privacy">Privacy</button>
+        <button type="button" class="link-btn" data-legal-tab="oss">Open Source</button>
+      </div>
+
+      <div class="auth-foot hidden" id="authBackSiteWrap">
+        <a class="link-btn" href="../">&larr; Back to CIC Hub Site</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signed in, but the account could not be loaded (no internet at the start) -->
+  <div class="auth-gate hidden" id="offlineGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <h1>No Connection</h1>
+        <p>You are still signed in. CIC Hub needs the internet to load your account and your apps.</p>
+      </div>
+      <div class="form-msg hidden" id="offlineGateMessage"></div>
+      <div class="gate-actions">
+        <button type="button" class="btn btn-primary btn-full" id="btnRetryAccount">Try Again</button>
+      </div>
+      <div class="auth-foot">
+        <button class="link-btn" id="btnOfflineGateSignOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile / VIN Registration Gate (shown if signed in without Name/VIN) -->
+  <div class="auth-gate hidden" id="vinGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <h1>Complete Your Profile</h1>
+        <p id="vinGateEmail">Enter your full name and 17-character vehicle VIN twice to continue.</p>
+      </div>
+
+      <form class="auth-form" id="vinGateForm" novalidate>
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" id="vinGateName" maxlength="120" autocomplete="name" placeholder="Your full name" required />
+        </label>
+
+        <label class="field">
+          <span>Vehicle VIN (17 characters)</span>
+          <input type="text" id="vinGateInput" maxlength="25" placeholder="17-character VIN" spellcheck="false" required />
+        </label>
+
+        <label class="field">
+          <span>Confirm VIN</span>
+          <input type="text" id="vinGateConfirm" maxlength="25" placeholder="Re-enter VIN to confirm" spellcheck="false" required />
+        </label>
+
+        <p class="field-hint warn-hint">Double-check all 17 characters. Your VIN is permanently locked after license issuance. If the CIC came from another car, write to support before you buy: it may still know the VIN of that car.</p>
+
+        <div class="form-msg hidden" id="vinGateMessage"></div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="btnVinGateSubmit">Save Profile &amp; VIN</button>
+      </form>
+
+      <div class="auth-foot">
+        <button class="link-btn" id="btnVinGateSignOut">Sign out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell (Before payment: Welcome + Buy License + How To + Help & Support. After server confirms license: Buy License disappears and Flash / App Store / Prepare USB unlock.) -->
+  <div class="layout hidden" id="appShell">
+    <div class="mobile-nav-backdrop hidden" id="mobileNavBackdrop"></div>
+    <!-- Global Top Navigation (desktop) / Slide-Over Drawer (mobile) -->
+    <aside class="sidebar" id="appSidebar">
+      <div class="nav-bar-primary">
+        <div class="brand">
+          <div class="brand-copy">
+            <span class="brand-name">CIC Hub</span>
+            <span class="beta-tag">BETA</span>
+            <span class="brand-ver" id="appVersion">1.1.0</span>
+          </div>
+        </div>
+
+        <nav class="nav nav-primary" aria-label="Main">
+          <button class="nav-btn active" data-view="welcome">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 9.5L10 4l6.5 5.5"/>
+              <path d="M5.5 8.5V16h9V8.5"/>
+            </svg>
+            <span>Welcome</span>
+          </button>
+
+          <!-- Web: My Garage and the licenses -->
+          <button class="nav-btn web-only" data-view="garage">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 8.5L10 4l7 4.5V16H3z"/>
+              <path d="M6 16v-5h8v5M6 13.5h8"/>
+            </svg>
+            <span>My Garage</span>
+          </button>
+
+          <button class="nav-btn web-only" id="navLicenses" data-view="licenses">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="14" height="10" rx="2"/>
+              <path d="M3 9h14"/>
+            </svg>
+            <span>Buy License</span>
+          </button>
+
+          <!-- Visible ONLY when unpaid (desktop) -->
+          <button class="nav-btn nav-btn-accent desktop-only hidden" id="navBuyLicense" data-view="buy">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="14" height="10" rx="2"/>
+              <path d="M3 9h14"/>
+            </svg>
+            <span id="navBuyLicenseLabel">Buy License (&euro;20 + tax)</span>
+          </button>
+
+          <!-- Available BOTH before and after purchase -->
+          <button class="nav-btn" data-view="help">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 4.5h8.5a2 2 0 0 1 2 2v9H6.5a2 2 0 0 0-2 2v-13z"/>
+              <path d="M4.5 15.5a2 2 0 0 1 2-2h8.5"/>
+            </svg>
+            <span>How To</span>
+          </button>
+
+          <button class="nav-btn" data-view="contact">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="7"/>
+              <path d="M8.1 7.8a2 2 0 0 1 3.8.6c0 1.3-1.9 1.6-1.9 2.9"/>
+              <circle cx="10" cy="14" r=".5" fill="currentColor"/>
+            </svg>
+            <span>Help &amp; Support</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="account-box">
+            <div class="account-email" id="sidebarEmail">—</div>
+            <div class="account-meta-row">
+              <span class="mono-meta" id="sidebarVin">VIN —</span>
+              <button class="link-btn" id="btnSignOut">Sign out</button>
+            </div>
+          </div>
+
+          <a class="web-site-link hidden" id="sidebarBackSite" href="../">&larr; CIC Hub Site</a>
+        </div>
+      </div>
+
+      <!-- Active Car Sub-Navigation Ribbon (appears cleanly when a car's store is open) -->
+      <div class="nav-bar-car">
+        <div class="nav-bar-car-inner">
+          <div class="nav-car web-only hidden" id="navCar">
+            <span class="nav-car-name" id="navCarName"></span>
+            <span class="mono-meta" id="navCarVin"></span>
+          </div>
+
+          <div class="nav nav-car-links">
+            <!-- Paid-only views (hidden before license; every download is also strictly enforced server-side) -->
+            <button class="nav-btn hidden" data-view="flash" data-paid-only="1">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3.5v9"/>
+                <path d="M6.5 9.5L10 13l3.5-3.5"/>
+                <path d="M4 15.5h12"/>
+              </svg>
+              <span class="nav-label-stack">
+                <span>Install Custom Apps Flash</span>
+                <strong class="nav-mandatory">MANDATORY</strong>
+              </span>
+            </button>
+
+            <button class="nav-btn hidden" id="navStore" data-view="store" data-paid-only="1">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.2"/>
+                <rect x="11" y="3.5" width="5.5" height="5.5" rx="1.2"/>
+                <rect x="3.5" y="11" width="5.5" height="5.5" rx="1.2"/>
+                <rect x="11" y="11" width="5.5" height="5.5" rx="1.2"/>
+              </svg>
+              <span>App Store</span>
+            </button>
+
+            <!-- Shown only when the store has AWD Switch (renderXdriveView in store.js) -->
+            <button class="nav-btn hidden" id="navXdrive" data-view="xdrive">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="3" height="5" rx="1"/>
+                <rect x="14" y="3" width="3" height="5" rx="1"/>
+                <rect x="3" y="12" width="3" height="5" rx="1"/>
+                <rect x="14" y="12" width="3" height="5" rx="1"/>
+                <path d="M6 5.5h8M6 14.5h8M10 5.5v9"/>
+              </svg>
+              <span>AWD Switch</span>
+            </button>
+
+            <button class="nav-btn hidden" data-view="usb" data-paid-only="1">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="7" width="8" height="9.5" rx="1.5"/>
+                <path d="M7.5 7V3.5h5V7"/>
+              </svg>
+              <span>Prepare USB</span>
+            </button>
+
+            <button class="nav-btn hidden" data-view="issues" data-paid-only="1">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 3.5l7 12.5H3z"/>
+                <path d="M10 8.5v3.5M10 14v.1"/>
+              </svg>
+              <span>Issues</span>
+            </button>
+          </div>
+
+          <button class="usb-pill hidden" id="sidebarUsbBtn" title="Open Prepare USB">
+            <span class="dot" id="sidebarUsbDot"></span>
+            <span class="usb-pill-text" id="sidebarUsbText">No USB</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <div class="top-bar">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnMobileMenu" aria-label="Open menu">&#9776; Menu</button>
+        <span class="brand-name">CIC Hub</span>
+        <span class="beta-tag">BETA</span>
+      </div>
+      <main class="main" id="mainScroll">
+        <!-- 1. WELCOME (VISIBLE BEFORE & AFTER PURCHASE) -->
+        <section class="view active" id="view-welcome">
+          <div class="welcome-stage">
+            <div class="welcome-head">
+              <h1>Welcome to CIC Hub</h1>
+              <p id="welcomeSubtitle">An independent passion project built to bring classic CIC navigation systems back to life.</p>
+            </div>
+
+            <!-- Active License Card (visible ONLY when licensed) -->
+            <div class="surface desktop-only hidden" id="licensedCard">
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-title">VIN License Active</div>
+                  <div class="item-meta" id="licensedVinMeta">VIN —</div>
+                </div>
+                <span class="mono-meta ok">1 VIN · Lifetime</span>
+              </div>
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-meta">Bound Vehicle VIN</div>
+                  <div class="item-title mono" id="welcomeVinValue">—</div>
+                </div>
+                <div class="item-info" style="text-align:right;">
+                  <div class="item-meta">License ID</div>
+                  <div class="item-title mono" id="welcomeLicenseId">—</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Web: where to start, the apps in the car, the four steps -->
+            <div class="hero-journey web-only" id="garageWelcomeCard">
+              <div class="garage-start">
+                <button type="button" class="btn btn-primary btn-hero" id="btnOpenGarage">Open My Garage</button>
+                <span class="hero-status-title">Start with your car</span>
+              </div>
+              <div class="screen-strip" role="region" aria-label="Our apps on the car screen" tabindex="0">
+                <img src="./screen-gauges.webp" alt="Sport Displays: power and torque gauges" width="1280" height="480" loading="lazy" />
+                <img src="./screen-cockpit.webp" alt="Live Cockpit: speed, engine speed and temperatures" width="1280" height="480" loading="lazy" />
+                <img src="./screen-timer.webp" alt="Performance Timer: 0-100 km/h in 6.60 seconds" width="1280" height="480" loading="lazy" />
+                <img src="./screen-faults.webp" alt="Fault Memory: faults of each control unit" width="1280" height="480" loading="lazy" />
+                <img src="./screen-clock.webp" alt="Ambient Mode: large clock with speed and temperatures" width="1280" height="480" loading="lazy" />
+              </div>
+              <ol class="garage-steps">
+                <li><strong>Add your car</strong><span>Model, year, engine and VIN.</span></li>
+                <li><strong>Buy a license</strong><span id="garageStepBuy">Custom Apps for one car or more. AWD Switch is extra.</span></li>
+                <li><strong>Activate it</strong><span>One license for one car, by its VIN.</span></li>
+                <li><strong>Open its store</strong><span>Choose the apps and write the USB stick.</span></li>
+              </ol>
+            </div>
+
+            <!-- Unpaid Quick Action Banner (hidden once licensed) -->
+            <div class="surface desktop-only hidden" id="unpaidWelcomeCard">
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-title">Ready to unlock your vehicle?</div>
+                  <div class="item-desc">Check the <strong>How To</strong> guide or run the free read-only Compatibility Check first, then unlock your 1-VIN lifetime license.</div>
+                </div>
+                <div class="welcome-cta-group">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnWelcomeHowTo">Read How To</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnWelcomeBuy">Buy License (&euro;20 + tax)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Editorial 2-Column Section: Story + Free Compatibility Check -->
+            <div class="welcome-bento">
+              <div class="surface welcome-about">
+                <h2>My Story</h2>
+                <p>I am an independent developer who started this project purely out of passion — wanting to explore, understand, and breathe new life into older CIC infotainment units that still have so much untapped potential.</p>
+                <p>What began as late-night curiosity turned into months of deep technical research, test benches, hardware units, and careful engineering. A significant amount of personal time and money went into the research and testing behind these tools, which is why a small license fee exists: to help recover part of that investment and keep building, fixing, and adding new apps.</p>
+                <p>Everything here is crafted with care by one developer, with zero affiliation with any automotive brand. Thank you for being part of this community and helping keep these classic systems alive.</p>
+
+                <div class="welcome-support-row">
+                  <div class="item-info">
+                    <div class="item-title">Want to support the project even more?</div>
+                    <div class="item-desc">Every coffee goes directly toward new research, hardware testing, and upcoming apps.</div>
+                  </div>
+                  <button type="button" class="btn btn-coffee" id="btnBuyMeACoffee">Buy Me a Coffee &nearr;</button>
+                </div>
+              </div>
+
+              <div class="surface welcome-compat-card">
+                <div class="item-title">Free Compatibility Check (Informational)</div>
+                <div class="item-desc">Read-only USB test (zero Flash writes). It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active. It cannot tell yet if your CIC software version works, so look at the last part of HMI Build in the report. If it starts with <strong>08</strong> and your CIC has no <strong>REMOTE_HMI</strong> in its coding, Custom Apps does not work. If it has <strong>REMOTE_HMI</strong>, set it to <strong>aktiv</strong> first: the apps may work, but this is not confirmed yet. If it starts with <strong>09</strong> (for example 0920E, 0947B), it may not work yet, so please wait before you buy.</div>
+                <div class="compat-card-foot">
+                  <button type="button" class="btn btn-ghost btn-full" id="btnWelcomeCompatCheck">Prepare Test USB</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MY GARAGE (web, garage.js) -->
+        <section class="view" id="view-garage">
+          <div class="page">
+            <header class="page-head page-head-row">
+              <div>
+                <h1>My Garage</h1>
+                <p>Each car has its own licenses and its own store.</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnAddCar">Add Car</button>
+            </header>
+
+            <div class="form-msg hidden" id="garageStopped"></div>
+            <button type="button" class="btn btn-ghost hidden" id="btnSettle">Buy the Missing License</button>
+            <div class="license-tiles" id="garageTiles"></div>
+            <input type="search" class="garage-search hidden" id="garageSearch" placeholder="Search by model, engine or VIN" aria-label="Search your cars" spellcheck="false" />
+            <div class="car-list" id="garageCars"></div>
+          </div>
+        </section>
+
+        <!-- BUY LICENSE (web, garage.js) -->
+        <section class="view" id="view-licenses">
+          <div class="page">
+            <header class="page-head">
+              <h1 id="licenseTitle">Buy License</h1>
+              <p id="licenseIntro"></p>
+            </header>
+
+            <div class="license-tiles" id="licenseTiles"></div>
+
+            <div class="surface buy-card-pad">
+              <div class="hidden" id="licenseCar"></div>
+              <div class="choice-grid pack-grid" id="licensePacks"></div>
+              <p class="item-meta" id="licenseNote"></p>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnLicenseXdrivePage">Warning and Supported Models</button>
+
+              <div class="buy-columns">
+                <div class="legal-checks" id="licenseChecks">
+                  <label class="legal-check-row">
+                    <input type="checkbox" data-license-check />
+                    <span>I have read and accept the <button type="button" class="inline-link" data-legal-tab="terms">Terms of Service</button> &amp; <button type="button" class="inline-link" data-legal-tab="privacy">Privacy Policy</button>.</span>
+                  </label>
+                  <label class="legal-check-row" data-only-to-pay>
+                    <input type="checkbox" data-license-check />
+                    <span>I want what I buy in my account right after the payment, and I know that I then lose the 14-day EU right of withdrawal. <strong>No refunds</strong> are given (<button type="button" class="inline-link" data-legal-tab="refunds">Refund Policy</button>).</span>
+                  </label>
+                  <label class="legal-check-row" data-only-to-pay>
+                    <input type="checkbox" data-license-check />
+                    <span id="licenseRiskText"></span>
+                  </label>
+                </div>
+
+                <div class="buy-side">
+                  <div class="form-msg hidden" id="licenseMsg"></div>
+                  <p id="licenseForever"><strong>Lifetime license</strong>: all apps and updates, nothing to renew.<span id="licenseForeverPack"> Licenses you do not use yet wait in your account.</span></p>
+                  <p class="hidden" id="licenseXdriveWarning">Not for daily driving: with xDrive off, <strong>DSC (stability control) and ABS may not work</strong>, and the car can slide much more easily.</p>
+                  <p class="hidden" id="licenseClosed"><strong>New registrations are closed for the moment.</strong> Cars that already have a license keep working.</p>
+                  <button type="button" class="btn btn-primary btn-full" id="btnBuyPack" disabled></button>
+                  <p class="item-meta" data-only-to-pay>Paid through Polar.sh: cards, Apple Pay, Google Pay, invoice by email. The tax of your country is added on the payment page. <span id="licenseDiscount">If you have a discount code, type it there.</span></p>
+
+                  <div class="voucher-box" id="licenseVoucher">
+                    <button type="button" class="link-btn" id="btnToggleFreeCode">Have a free voucher?</button>
+                    <form class="voucher-form hidden" id="freeCodeForm" novalidate>
+                      <input type="text" id="freeCodeInput" maxlength="48" placeholder="TBE-XXXX-XXXX" aria-label="Voucher code" spellcheck="false" autocomplete="off" />
+                      <button type="submit" class="btn btn-ghost btn-sm" id="btnFreeCode">Apply</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface" id="licenseXdriveRow">
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-title">AWD Switch, for cars with xDrive: <span id="licenseXdrivePrice"></span> per car</div>
+                  <div class="item-desc">For cars with four-wheel drive that have Custom Apps. You buy it in My Garage, at the car that gets it.</div>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="btnLicenseGarage">Open My Garage</button>
+              </div>
+            </div>
+
+            <div class="section-block subtle-block hidden" id="licenseHistoryBlock">
+              <div class="section-head"><h2>Your Purchases</h2></div>
+              <div class="surface" id="licenseHistory"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1B. BUY LICENSE (ONLY VISIBLE WHEN UNPAID — DISAPPEARS AFTER SERVER CONFIRMS LICENSE) -->
+        <section class="view" id="view-buy">
+          <div class="page">
+            <header class="page-head page-head-row">
+              <div>
+                <h1>Buy License</h1>
+                <p>One-time lifetime license bound to your vehicle's 17-character VIN.</p>
+              </div>
+              <span class="price-tag" id="payGatePrice">&euro;20 + tax</span>
+            </header>
+
+            <div class="surface buy-card-pad">
+              <div class="gate-summary">
+                <div class="gate-summary-row">
+                  <span class="gate-label">Name</span>
+                  <span class="gate-val" id="payGateName">—</span>
+                </div>
+                <div class="gate-summary-row">
+                  <span class="gate-label">Account</span>
+                  <span class="gate-val" id="payGateEmail">—</span>
+                </div>
+                <div class="gate-summary-row">
+                  <span class="gate-label">Vehicle VIN</span>
+                  <span class="gate-val mono">
+                    <span id="payGateVin">—</span>
+                    <button type="button" class="inline-link" id="btnEditVinBeforePay" style="margin-left:10px;">Edit VIN</button>
+                  </span>
+                </div>
+                <div class="gate-summary-row">
+                  <span class="gate-label">Includes</span>
+                  <span class="gate-val">Signed Flash plugin (license.lic) + TBE Dev Custom Apps + Uninstall tool</span>
+                </div>
+                <div class="gate-summary-row">
+                  <span class="gate-label">Payment Processor</span>
+                  <span class="gate-val">Polar.sh (Cards, Apple Pay, Google Pay, VAT invoice)</span>
+                </div>
+              </div>
+
+              <div class="form-msg hidden" id="buyVinWarning"></div>
+
+              <div class="legal-checks">
+                <label class="legal-check-row">
+                  <input type="checkbox" id="chkLegalTerms" />
+                  <span>I have read and accept the <button type="button" class="inline-link" data-legal-tab="terms">Terms of Service</button> &amp; <button type="button" class="inline-link" data-legal-tab="privacy">Privacy Policy</button> (independent personal project with no brand affiliation; BETA / AS-IS software where some features may work partially or not at all on certain vehicles; zero developer liability; Terms violations may carry legal consequences).</span>
+                </label>
+                <label class="legal-check-row">
+                  <input type="checkbox" id="chkLegalWaiver" />
+                  <span>I confirm my 17-character VIN is accurate, expressly consent to immediate digital delivery of my personalized VIN-bound license, and acknowledge that <strong>no refunds</strong> are offered once issued and I waive the 14-day EU right of withdrawal (<button type="button" class="inline-link" data-legal-tab="refunds">Refund Policy</button>).</span>
+                </label>
+              </div>
+
+              <div class="form-msg hidden" id="payGateMessage"></div>
+
+              <div class="gate-actions">
+                <button class="btn btn-primary btn-full" id="btnPurchaseLicense" disabled>Unlock for &euro;20 + tax with Polar.sh</button>
+                <button class="btn btn-ghost btn-full" id="btnRefreshPayment">I've Paid — Check License Status</button>
+                <button class="btn btn-ghost btn-full" id="btnPayCompatCheck">Free Compatibility Check (USB Test)</button>
+              </div>
+
+              <div class="voucher-box">
+                <button class="link-btn" id="btnToggleVoucher">Have a voucher code?</button>
+                <form class="voucher-form hidden" id="voucherForm" novalidate>
+                  <input type="text" id="voucherInput" maxlength="48" placeholder="TBE-XXXX-XXXX" spellcheck="false" autocomplete="off" />
+                  <button type="submit" class="btn btn-ghost btn-sm" id="btnApplyVoucher">Apply</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. INSTALL CUSTOM APPS FLASH (PAID ONLY — MANDATORY STEP 1) -->
+        <section class="view" id="view-flash">
+          <div class="page">
+            <header class="page-head">
+              <h1>Install Custom Apps Flash</h1>
+              <p><strong>This initial one-time step is <span class="mandatory-text">MANDATORY</span></strong> — without installing the Custom Apps Flash plugin first, apps from the App Store cannot be installed and will not launch on your CIC headunit.</p>
+            </header>
+
+            <div class="surface">
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-title" id="flashTitle">Custom Apps Flash Plugin</div>
+                  <div class="item-meta" id="flashMeta"></div>
+                </div>
+                <button class="btn btn-primary" id="btnInstallFlash">Install to USB</button>
+              </div>
+            </div>
+
+            <ol class="clean-steps">
+              <li>Check that <strong>REMOTE_HMI</strong> is active in the CIC coding (see <strong>How To</strong>). You can run the <strong>Compatibility Check</strong> below first.</li>
+              <li class="no-zip">Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Install to USB</strong>.</li>
+              <li class="zip-only">Click <strong>Download Flash ZIP</strong>. Unpack it and put what is inside directly on a clean <strong>FAT32 (MBR)</strong> USB stick, not in a folder.</li>
+              <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit finishes booting, then insert the USB stick into the glovebox port.</li>
+              <li>Wait until CIC finishes installing and reboots automatically. Never turn off the vehicle during installation.</li>
+            </ol>
+
+            <div class="section-block subtle-block">
+              <div class="section-head">
+                <h2>Compatibility Check</h2>
+              </div>
+              <div class="surface">
+                <div class="surface-row">
+                  <div class="item-info">
+                    <div class="item-title" id="compatFlashTitle">CIC Compatibility Check (Informational)</div>
+                    <div class="item-desc" id="compatFlashDesc">Read-only USB test. It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active.</div>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="btnFlashCompatCheck">Prepare Test USB</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-block subtle-block">
+              <div class="section-head">
+                <h2>Uninstall</h2>
+              </div>
+              <div class="surface" id="uninstallList"></div>
+              <ol class="clean-steps">
+                <li class="no-zip">Plug a clean <strong>FAT32 (MBR)</strong> USB stick into your PC and click <strong>Uninstall</strong> above.</li>
+                <li class="zip-only">Click <strong>Uninstall</strong> above to download its ZIP. Unpack it and put what is inside directly on a clean <strong>FAT32 (MBR)</strong> USB stick, not in a folder.</li>
+                <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit finishes booting, then insert the USB stick into the <strong>glovebox USB port</strong>.</li>
+                <li>Wait until CIC finishes uninstalling and reboots automatically. Never turn off the vehicle or unplug the USB stick during uninstall.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <!-- AWD Switch: the app page (#appPagePanel) moves in here while this view is open -->
+        <section class="view" id="view-xdrive">
+          <div class="page" id="xdriveHost">
+            <div class="surface buy-card-pad hidden" id="xdriveNeedsLicense">
+              <h1>AWD Switch</h1>
+              <p>AWD Switch is a paid add-on for cars with xDrive. You need the Custom Apps license for your VIN first.</p>
+              <button type="button" class="btn btn-primary" id="btnXdriveLicense">Buy License</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. APP STORE (PAID ONLY) -->
+        <section class="view" id="view-store">
+          <div class="page">
+            <header class="page-head page-head-row">
+              <div>
+                <h1>App Store</h1>
+                <p>Open an app for details and pictures. Add the ones you want, then write them all to one USB stick.</p>
+                <p class="hidden" id="storeAccess"><strong>Lifetime license</strong></p>
+              </div>
+              <button class="btn btn-ghost" id="btnRefreshCatalog">
+                <span class="dot" id="syncDot"></span>
+                <span id="syncLabel">Refresh</span>
+              </button>
+            </header>
+
+            <div class="surface hidden" id="storeLocked">
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-title" id="storeLockedTitle"></div>
+                  <div class="item-desc" id="storeLockedText"></div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="btnStoreActivate">Activate</button>
+              </div>
+            </div>
+
+            <details class="surface store-install-guide">
+              <summary>How to install apps in your car</summary>
+              <p>After writing the apps folder to your USB stick, plug the stick into the <strong>glovebox USB port</strong>, then on your headunit go to <strong>Vehicle Information &rarr; Custom Apps &rarr; Manage Apps &rarr; Install</strong> and select the apps you want to install. <strong>Do not unplug the USB stick during installation!</strong> When it is done, restart the CIC. Some functions start only after that.</p>
+            </details>
+
+            <div class="section-block">
+              <div class="section-head">
+                <h2>Apps</h2>
+                <div class="section-links" id="storeAddLinks">
+                  <button class="link-btn" id="btnSelectAll">Add all</button>
+                  <button class="link-btn" id="btnClearAll">Clear</button>
+                </div>
+              </div>
+              <div class="app-grid" id="ecosystemList"></div>
+            </div>
+
+            <div class="section-block subtle-block hidden" id="alphaSection">
+              <div class="section-head">
+                <div>
+                  <h2>Alpha</h2>
+                  <p class="section-sub">Still being tested. These apps may not work on your car. Try them and tell us in Issues what happens.</p>
+                </div>
+              </div>
+              <div class="app-grid" id="alphaList"></div>
+            </div>
+
+            <div class="section-block subtle-block" id="plannedAppsSection">
+              <div class="section-head">
+                <h2>Planned Apps</h2>
+                <span class="section-sub" id="storeComingBanner"></span>
+              </div>
+              <div class="surface planned-apps-list" id="plannedAppsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PREPARE USB (PAID ONLY) -->
+        <section class="view" id="view-usb">
+          <div class="page">
+            <header class="page-head page-head-row">
+              <div>
+                <h1>Prepare USB</h1>
+                <p id="usbPageSubtitle">Reset and format a removable USB drive to FAT32 (MBR) for your CIC headunit.</p>
+              </div>
+              <div class="head-actions">
+                <button class="btn btn-ghost" id="btnRescanUsb">Rescan</button>
+                <button class="btn btn-ghost" id="btnChooseFolder">Export Folder</button>
+              </div>
+            </header>
+
+            <div class="surface web-mode-card hidden" id="webUsbPanel">
+              <div class="web-mode-grid">
+                <button type="button" class="web-mode-btn" id="btnWebModeDirect">
+                  <div class="item-title">Direct to USB Stick</div>
+                  <div class="item-meta" id="webModeDirectDesc">Write directly to your FAT32 USB drive with SHA-256 read-back verification (Chrome / Edge / Brave desktop).</div>
+                </button>
+                <button type="button" class="web-mode-btn" id="btnWebModeZip">
+                  <div class="item-title">Download Ready-to-Copy ZIP</div>
+                  <div class="item-meta">Works on any browser, macOS, Linux, or phone. Download the verified ZIP (with license.lic included) and extract it to your FAT32 USB stick.</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="surface" id="usbList"></div>
+
+            <div class="usb-actions">
+              <button class="btn btn-primary" id="btnFormatUsb" disabled>Reset &amp; Format FAT32</button>
+              <button class="btn btn-ghost" id="btnCleanUsb" disabled>Clean Files Only</button>
+            </div>
+
+            <details class="surface web-fat32-guide hidden" id="webFat32Guide" open>
+              <summary>How to format your USB stick as FAT32 (MBR)</summary>
+              <div class="web-fat32-body">
+                <p>A browser cannot format a stick, so do it yourself once, before the first use. Formatting deletes everything on the stick. Use a stick of 4–32 GB, <strong>FAT32</strong> with an <strong>MBR</strong> partition table:</p>
+                <ul class="clean-steps">
+                  <li><strong>Windows:</strong> Right-click the USB drive in Explorer &rarr; <strong>Format &rarr; FAT32</strong> (or use <strong>Rufus</strong> with Partition scheme: <strong>MBR</strong>, File system: <strong>FAT32</strong>).</li>
+                  <li><strong>macOS:</strong> Open <strong>Disk Utility</strong> &rarr; View &rarr; Show All Devices &rarr; select the USB device &rarr; <strong>Erase</strong> &rarr; Format: <strong>MS-DOS (FAT)</strong>, Scheme: <strong>Master Boot Record</strong>.</li>
+                  <li><strong>Linux:</strong> Create an MBR partition table (<code>msdos</code>) and format with <code>mkfs.vfat -F 32</code>.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <!-- 5. HOW TO (INSTALL + UNINSTALL TUTORIAL — VISIBLE BEFORE & AFTER PURCHASE) -->
+        <section class="view" id="view-help">
+          <div class="page">
+            <header class="page-head">
+              <h1>How to Install &amp; Uninstall</h1>
+              <p>Complete step-by-step instructions before plugging a USB stick into your CIC headunit.</p>
+            </header>
+
+            <div class="surface help-card">
+              <div class="help-step">
+                <div class="help-step-head">
+                  <span class="step-num">1</span>
+                  <h2>Prerequisites: OBD Coding &amp; Free Compatibility Check</h2>
+                </div>
+                <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Many cars need it, or the apps will not show in the menu. Restart the CIC afterwards. Usually this one is enough. If the menu still does not show, set the other three that the Compatibility Check reads too, if your CIC has them: <strong>TERMINAL_UI</strong>, <strong>A4A</strong> and <strong>A4A_REMOTE_APPS</strong>.</p>
+                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. Before you buy, run the free <strong>Compatibility Check</strong> below: it shows if REMOTE_HMI is already coded. Then look at the last part of HMI Build in its report. If it starts with <strong>08</strong> and your CIC has no <strong>REMOTE_HMI</strong> in its coding, Custom Apps does not work. If it has <strong>REMOTE_HMI</strong>, set it to <strong>aktiv</strong> first: the apps may work, but this is not confirmed yet. If it starts with <strong>09</strong> (for example 0920E, 0947B), it may not work yet, even with the coding. We are working on it, so please wait before you buy.</p>
+                <div style="margin-top:6px;">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnHelpCompatCheck">Run Free Compatibility Check (USB)</button>
+                </div>
+              </div>
+
+              <div class="help-step">
+                <div class="help-step-head">
+                  <span class="step-num">2</span>
+                  <h2>Install Step 1 — Flash Custom Apps Plugin (<strong class="mandatory-text">MANDATORY</strong> &middot; Once)</h2>
+                </div>
+                <p><strong>This initial step is MANDATORY — without installing the Flash plugin first, apps from the App Store cannot be installed and will not launch on your headunit.</strong> After your license is active, <span class="web-only">click <strong>Open Store</strong> at your car in <strong>My Garage</strong>,</span> open <strong>Install Custom Apps Flash</strong> and write the Flash installer (which automatically includes your VIN-signed <code>CAP/license.lic</code>) to a clean <strong>FAT32 (MBR)</strong> USB stick.</p>
+                <p><strong>Keep the engine running</strong> during the entire process. Wait ~20 seconds after the headunit finishes booting, plug the USB stick into the <strong>glovebox USB port</strong>, and wait until the on-screen installer completes and reboots automatically.</p>
+              </div>
+
+              <div class="help-step">
+                <div class="help-step-head">
+                  <span class="step-num">3</span>
+                  <h2>Install Step 2 — Add or Update Apps from App Store (HDD Only)</h2>
+                </div>
+                <p>Open <strong>App Store</strong>, select the apps you want, and write them to a clean <strong>FAT32 (MBR)</strong> USB stick. Plug the stick into the <strong>glovebox USB port</strong>, then on your headunit go to <strong>Vehicle Information &rarr; Custom Apps &rarr; Manage Apps &rarr; Install</strong> and pick the apps you want installed. <strong>Do not unplug the USB stick during installation!</strong></p>
+                <p>App installs and updates write strictly to HDD — zero Flash writes. Restart the CIC once after installing, some functions start only after that. You can delete individual apps anytime from <strong>Manage Apps &rarr; Delete</strong>.</p>
+              </div>
+
+              <div class="help-step">
+                <div class="help-step-head">
+                  <span class="step-num">4</span>
+                  <h2>Complete Uninstall (Flash + All Custom Apps)</h2>
+                </div>
+                <p>To completely remove Custom Apps and restore your headunit to stock:</p>
+                <ol class="clean-steps">
+                  <li>Open <strong>Install Custom Apps Flash &rarr; Uninstall &rarr; Uninstall Custom Apps</strong> and write the uninstall package to a clean <strong>FAT32 (MBR)</strong> USB stick.</li>
+                  <li><strong>Keep the engine running</strong>, wait ~20 seconds after the headunit boots, and plug the USB stick into the <strong>glovebox USB port</strong>.</li>
+                  <li>Wait for the uninstall screen to complete and reboot automatically. This removes the entire Custom Apps plugin and license from <strong>NOR Flash</strong> (<code>/mnt/EFS_RO/Hmi/data/ro/Plugins/CAP</code>) as well as the runtime, logs, and all installed Custom Apps from <strong>HDD</strong> (<code>/mnt/hbdebug/customapps</code>), leaving stock plugins untouched.</li>
+                </ol>
+              </div>
+
+              <div class="help-step help-disclaimer">
+                <div class="help-step-head">
+                  <span class="step-num">!</span>
+                  <h2>Important Notes, BETA Status &amp; Support</h2>
+                </div>
+                <p class="desktop-only"><strong>1 Account = 1 VIN:</strong> Each account and license is bound to one 17-character VIN. For a second vehicle, use a separate account or contact support.</p>
+                <p class="web-only"><strong>1 License = 1 Car:</strong> Add as many cars as you want in <strong>My Garage</strong>. Each license is used on one car, by its 17-character VIN, and cannot be moved to another one. The Flash stick of a car works only in that car.</p>
+                <p><strong>BETA &amp; Safety:</strong> Always keep the engine running during Flash install/uninstall and never cut power while writing. Because vehicles vary in hardware/firmware, some features may work partially or not at all on certain units. You proceed entirely at your own risk.</p>
+                <p>Need help? Email support anytime at <strong><button type="button" class="inline-link" id="btnHowToCopyEmail">tbogdane.co@gmail.com</button></strong>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5B. PRIVATE ISSUES: only their author and the admin see them -->
+        <section class="view" id="view-issues">
+          <div class="page">
+            <header class="page-head page-head-row">
+              <div>
+                <h1>Issues</h1>
+                <p>Private: only you and the developer can see what you send here.</p>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnNewIssue">Report an issue</button>
+            </header>
+
+            <form class="surface issue-form hidden" id="issueForm" novalidate>
+              <p class="item-meta">All fields are required.</p>
+              <label class="field">
+                <span>What is it about?</span>
+                <select id="issueApp"></select>
+              </label>
+              <div class="issue-car">
+                <label class="field"><span>Model</span><input type="text" id="issueModel" maxlength="40" placeholder="E91" /></label>
+                <label class="field"><span>Year</span><input type="text" id="issueYear" maxlength="4" inputmode="numeric" placeholder="2010" /></label>
+                <label class="field"><span>Engine</span><input type="text" id="issueEngine" maxlength="60" placeholder="320d N47, 177 hp" /></label>
+              </div>
+              <div class="field">
+                <span>Compatibility Check report</span>
+                <div class="issue-report-row">
+                  <input type="file" id="issueReportInput" accept=".txt,text/plain" class="hidden" />
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnIssueReport">Choose file</button>
+                  <span class="mono" id="issueReportName">CIC_COMPATIBILITY_REPORT.txt</span>
+                  <button type="button" class="link-btn" id="btnIssueCompat">I have no report yet</button>
+                </div>
+                <p class="field-hint">Only this file is accepted. It is on the USB stick, next to the COMPAT folder, after you ran the Compatibility Check in the car. It can contain your VIN.</p>
+                <dl class="issue-facts hidden" id="issueFacts"></dl>
+              </div>
+              <label class="field">
+                <span>Describe the problem</span>
+                <textarea id="issueText" rows="5" maxlength="3000" placeholder="What did you do, and what did you see on the screen?"></textarea>
+              </label>
+              <div class="form-msg hidden" id="issueMsg"></div>
+              <div class="reply-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnCancelIssue">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="btnSendIssue">Send issue</button>
+              </div>
+            </form>
+
+            <div class="form-msg hidden" id="issuesMsg"></div>
+            <div class="surface">
+              <table class="issue-table">
+                <thead>
+                  <tr><th>Problem</th><th>Car</th><th>CIC software</th><th>Status</th></tr>
+                </thead>
+                <tbody id="issuesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. HELP & SUPPORT (VISIBLE BEFORE & AFTER PURCHASE) -->
+        <section class="view" id="view-contact">
+          <div class="page">
+            <header class="page-head">
+              <h1>Help &amp; Support</h1>
+              <p>TBE Dev · Direct support, community links, and legal policies.</p>
+            </header>
+
+            <div class="surface">
+              <div class="surface-row">
+                <div class="item-info">
+                  <div class="item-title">Support Email</div>
+                  <div class="item-meta mono" id="supportEmailValue">tbogdane.co@gmail.com</div>
+                  <div class="item-desc">For installation help, technical issues, account recovery, or license questions.</div>
+                </div>
+                <div class="welcome-cta-group">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnCopySupportEmail">Copy Email</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btnEmailSupport">Email Support</button>
+                </div>
+              </div>
+
+              <button class="surface-row clickable" id="btnContactCoffee">
+                <div class="item-info">
+                  <div class="item-title">Buy Me a Coffee</div>
+                  <div class="item-meta">buymeacoffee.com/tbogdane — Optional extra support for ongoing research</div>
+                </div>
+                <span class="row-arrow">&nearr;</span>
+              </button>
+
+              <button class="surface-row clickable" id="btnContactGithub">
+                <div class="item-info">
+                  <div class="item-title">GitHub</div>
+                  <div class="item-meta">github.com/TBogdanE/CIC-Hub-Ultimate</div>
+                </div>
+                <span class="row-arrow">&nearr;</span>
+              </button>
+
+              <button class="surface-row clickable" id="btnContactLinks">
+                <div class="item-info">
+                  <div class="item-title">All Links</div>
+                  <div class="item-meta">linktr.ee/tbogdane</div>
+                </div>
+                <span class="row-arrow">&nearr;</span>
+              </button>
+            </div>
+
+            <div class="section-block subtle-block">
+              <div class="section-head">
+                <h2>Legal &amp; Policies</h2>
+              </div>
+              <div class="surface">
+                <button type="button" class="surface-row clickable" data-legal-tab="terms">
+                  <div class="item-info">
+                    <div class="item-title">Terms of Service</div>
+                    <div class="item-meta">Independent project, BETA disclaimer, zero liability &amp; legal consequences</div>
+                  </div>
+                  <span class="row-arrow">&rarr;</span>
+                </button>
+                <button type="button" class="surface-row clickable" data-legal-tab="refunds">
+                  <div class="item-info">
+                    <div class="item-title">Refund Policy</div>
+                    <div class="item-meta">Immediate digital delivery, 14-day waiver &amp; Polar.sh Merchant of Record</div>
+                  </div>
+                  <span class="row-arrow">&rarr;</span>
+                </button>
+                <button type="button" class="surface-row clickable" data-legal-tab="privacy">
+                  <div class="item-info">
+                    <div class="item-title">Privacy Policy (GDPR)</div>
+                    <div class="item-meta">Name, email, VIN storage &amp; Polar.sh payment processing</div>
+                  </div>
+                  <span class="row-arrow">&rarr;</span>
+                </button>
+                <button type="button" class="surface-row clickable" data-legal-tab="oss">
+                  <div class="item-info">
+                    <div class="item-title">Open-Source Notices</div>
+                    <div class="item-meta">Freedoom (BSD), Retro FPS Engine (GPLv2) &amp; libraries</div>
+                  </div>
+                  <span class="row-arrow">&rarr;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="page-foot">
+          <button type="button" class="btn" id="btnProposeApp">Do you want your app on CIC HUB?</button>
+          <button type="button" class="btn" id="btnDiscord">Join Discord &nearr;</button>
+        </footer>
+      </main>
+
+      <!-- Floating Action Bar for App Store Multi-Select -->
+      <div class="floating-bar hidden" id="storeActionBar">
+        <span class="floating-count" id="storeSelectedCount">0 apps selected</span>
+        <button class="btn btn-primary" id="btnInstallEcosystem">Install to USB</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App page (opened from the App Store) -->
+  <div class="app-page-backdrop hidden" id="appPage" role="dialog" aria-modal="true" aria-labelledby="appPageTitle">
+    <div class="app-page" id="appPagePanel">
+      <div class="app-page-head">
+        <div class="item-info">
+          <div class="app-card-title">
+            <h2 id="appPageTitle"></h2>
+            <span class="channel-pill" id="appPageChannel"></span>
+          </div>
+          <div class="item-meta" id="appPageMeta"></div>
+        </div>
+        <div class="app-page-actions">
+          <button type="button" class="stat-btn" id="btnAppPageLike" aria-label="Like this app"></button>
+          <button type="button" class="btn btn-primary" id="btnAppPageAdd">Add to USB</button>
+          <button type="button" class="modal-close" id="btnAppPageClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+
+      <div class="app-page-scroll" id="appPageScroll">
+        <div id="appPageGallery">
+          <div class="app-page-picture" id="appPagePicture"></div>
+          <div class="item-meta app-page-caption" id="appPageCaption"></div>
+          <div class="app-page-thumbs" id="appPageThumbs"></div>
+        </div>
+
+        <p class="alpha-note" id="appPageAlpha">This app is still being tested and may not work on your car.</p>
+        <p class="app-page-text pre-line" id="appPageText"></p>
+
+        <div class="section-block" id="appPageNews">
+          <h3>What's new</h3>
+          <p class="app-page-text pre-line" id="appPageNotes"></p>
+        </div>
+
+        <details class="old-versions" id="appPageVersionsBlock">
+          <summary>Older versions</summary>
+          <div class="surface" id="appPageVersions"></div>
+        </details>
+
+        <div class="section-block" id="appPageFeedback">
+          <div class="section-head">
+            <h3>Feedback</h3>
+            <span class="item-meta" id="feedbackSummary"></span>
+          </div>
+          <form class="feedback-form" id="feedbackForm" novalidate>
+            <textarea id="feedbackText" rows="3" maxlength="2000" placeholder="How does it work on your car?" aria-label="Your feedback"></textarea>
+            <div class="feedback-row">
+              <select id="feedbackWorks" aria-label="Does it work on your car?">
+                <option value="">Works on your car?</option>
+                <option value="yes">Works</option>
+                <option value="partly">Works partly</option>
+                <option value="no">Does not work</option>
+              </select>
+              <input type="text" id="feedbackCar" maxlength="60" placeholder="Your car, e.g. E91 320d 2010" aria-label="Your car" />
+              <button type="submit" class="btn btn-primary btn-sm" id="btnSendFeedback">Send</button>
+            </div>
+            <div class="form-msg hidden" id="feedbackMsg"></div>
+            <p class="item-meta">Everyone with a license can read this. Only your first name and initial are shown.</p>
+          </form>
+          <div class="feedback-list" id="feedbackList"></div>
+          <button type="button" class="link-btn hidden" id="btnMoreFeedback">Show older feedback</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" tabindex="-1">
+      <div class="modal-head">
+        <h3 id="modalTitle">Notice</h3>
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+  <script defer src="./check-browser.js?v=5c12342d"></script>
+  <script defer src="./zip-codec.js?v=f1d15dea"></script>
+  <script defer src="./web-crypto.js?v=56e0e480"></script>
+  <script defer src="./web-auth-service.js?v=cc5eadd5"></script>
+  <script defer src="./web-usb-service.js?v=3c6db1cf"></script>
+  <script defer src="./web-bridge.js?v=13f3284d"></script>
+  <script defer src="./legal-content.js?v=20d9fde1"></script>
+  <script defer src="./store.js?v=d1b41437"></script>
+  <script defer src="./issues.js?v=1051eba0"></script>
+  <script defer src="./garage.js?v=32123fa6"></script>
+  <script defer src="./app.js?v=8b672ec1"></script>
+</body>
+</html>
