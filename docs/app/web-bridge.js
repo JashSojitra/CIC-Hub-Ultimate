@@ -136,10 +136,10 @@ Anything else:
       return Boolean(win && typeof win.showDirectoryPicker === 'function');
     }
 
-    /** What this car may download right now. The server refuses everything else, and remembers which apps it got. */
-    async function downloadCatalog(carId, apps = []) {
+    /** What this car may download right now. The server refuses everything else. */
+    async function downloadCatalog(carId) {
       if (!authService.isSignedIn()) throw new Error('Sign in to your CIC Hub account first.');
-      const res = await authService.fetchCatalog(carId, { download: true, apps });
+      const res = await authService.fetchCatalog(carId, { download: true });
       return { catalog: filterPaidEcosystemCatalog(res.catalog), license: res.license };
     }
 
@@ -398,7 +398,7 @@ Anything else:
       },
 
       buildHddApps: async ({ selectedAppIds, versions, target, carId } = {}) => {
-        const { catalog: latest } = await downloadCatalog(carId, selectedAppIds);
+        const { catalog: latest } = await downloadCatalog(carId);
         const unpaid = (latest.apps || []).find(
           (a) => a.needsPurchase && (selectedAppIds || []).includes(a.id)
         );
