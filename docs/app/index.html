@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="registrations-closed">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://uuvxofdjzbltyxcyqukg.supabase.co" crossorigin />
   <title>CIC Hub Web — Custom Apps &amp; USB Installer</title>
   <link rel="preload" as="font" type="font/woff2" href="./source-sans-3.woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=b22b45ce" />
+  <link rel="stylesheet" href="./styles.css?v=b7a59eba" />
 </head>
 <body>
   <!-- Live Desktop Update Banner (controlled from Admin Panel) -->
@@ -78,6 +78,7 @@
         <button class="auth-tab active" id="tabSignIn" data-auth-mode="signin">Sign In</button>
         <button class="auth-tab" id="tabSignUp" data-auth-mode="signup">Create Account</button>
       </div>
+      <p class="auth-closed">New registrations are closed for the moment.</p>
 
       <form class="auth-form" id="authForm" novalidate>
         <div class="hidden" id="signUpNameWrap">
@@ -395,7 +396,7 @@
               </div>
               <ol class="garage-steps">
                 <li><strong>Add your car</strong><span>Model, year, engine and VIN.</span></li>
-                <li><strong>Buy a license</strong><span>Custom Apps for one car or more. AWD Switch is extra.</span></li>
+                <li><strong>Buy a license</strong><span id="garageStepBuy">Custom Apps for one car or more. AWD Switch is extra.</span></li>
                 <li><strong>Activate it</strong><span>One license for one car, by its VIN.</span></li>
                 <li><strong>Open its store</strong><span>Choose the apps and write the USB stick.</span></li>
               </ol>
@@ -479,16 +480,16 @@
               <button type="button" class="btn btn-ghost btn-sm" id="btnLicenseXdrivePage">Warning and Supported Models</button>
 
               <div class="buy-columns">
-                <div class="legal-checks">
+                <div class="legal-checks" id="licenseChecks">
                   <label class="legal-check-row">
                     <input type="checkbox" data-license-check />
                     <span>I have read and accept the <button type="button" class="inline-link" data-legal-tab="terms">Terms of Service</button> &amp; <button type="button" class="inline-link" data-legal-tab="privacy">Privacy Policy</button>.</span>
                   </label>
-                  <label class="legal-check-row">
+                  <label class="legal-check-row" data-only-to-pay>
                     <input type="checkbox" data-license-check />
                     <span>I want what I buy in my account right after the payment, and I know that I then lose the 14-day EU right of withdrawal. <strong>No refunds</strong> are given (<button type="button" class="inline-link" data-legal-tab="refunds">Refund Policy</button>).</span>
                   </label>
-                  <label class="legal-check-row">
+                  <label class="legal-check-row" data-only-to-pay>
                     <input type="checkbox" data-license-check />
                     <span id="licenseRiskText"></span>
                   </label>
@@ -498,8 +499,9 @@
                   <div class="form-msg hidden" id="licenseMsg"></div>
                   <p id="licenseForever"><strong>Lifetime license</strong>: all apps and updates, nothing to renew.<span id="licenseForeverPack"> Licenses you do not use yet wait in your account.</span></p>
                   <p class="hidden" id="licenseXdriveWarning">Not for daily driving: with xDrive off, <strong>DSC (stability control) and ABS may not work</strong>, and the car can slide much more easily.</p>
+                  <p class="hidden" id="licenseClosed"><strong>New registrations are closed for the moment.</strong> Cars that already have a license keep working.</p>
                   <button type="button" class="btn btn-primary btn-full" id="btnBuyPack" disabled></button>
-                  <p class="item-meta">Paid through Polar.sh: cards, Apple Pay, Google Pay, invoice by email. The tax of your country is added on the payment page. <span id="licenseDiscount">If you have a discount code, type it there.</span></p>
+                  <p class="item-meta" data-only-to-pay>Paid through Polar.sh: cards, Apple Pay, Google Pay, invoice by email. The tax of your country is added on the payment page. <span id="licenseDiscount">If you have a discount code, type it there.</span></p>
 
                   <div class="voucher-box" id="licenseVoucher">
                     <button type="button" class="link-btn" id="btnToggleFreeCode">Have a free voucher?</button>
@@ -1077,10 +1079,10 @@
   <script defer src="./web-auth-service.js?v=cc5eadd5"></script>
   <script defer src="./web-usb-service.js?v=3c6db1cf"></script>
   <script defer src="./web-bridge.js?v=13f3284d"></script>
-  <script defer src="./legal-content.js?v=0d6195c1"></script>
+  <script defer src="./legal-content.js?v=20d9fde1"></script>
   <script defer src="./store.js?v=d1b41437"></script>
   <script defer src="./issues.js?v=1051eba0"></script>
-  <script defer src="./garage.js?v=73eae558"></script>
+  <script defer src="./garage.js?v=32123fa6"></script>
   <script defer src="./app.js?v=8b672ec1"></script>
 </body>
 </html>
