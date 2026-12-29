@@ -133,7 +133,7 @@
               <button type="button" aria-pressed="false" data-screen="./screens/screen-timer.webp" data-app="#app-perf-timer" data-text="0-100 km/h and more.">Performance Timer</button>
               <button type="button" aria-pressed="false" data-screen="./screens/screen-faults.webp" data-app="#app-fault-codes" data-text="The fault codes stored in the control units of the car.">Fault Memory</button>
               <button type="button" aria-pressed="false" data-screen="./screens/screen-dpf-life.webp" data-app="#app-dpf-life" data-text="Diesel particulate filter: soot, ash and regeneration, for diesel cars.">DPF Life</button>
-              <button type="button" aria-pressed="false" data-screen="./screens/screen-xdrive-switch.webp" data-app="#app-xdrive-switch" data-text="Rear-wheel drive for snow play, drifting and sliding, from the CIC screen.">xDrive Switch</button>
+              <button type="button" aria-pressed="false" data-screen="./screens/screen-xdrive-switch.webp" data-app="#app-xdrive-switch" data-text="Rear-wheel drive for snow play, drifting and sliding, from the CIC screen.">AWD Switch</button>
               <button type="button" aria-pressed="false" data-screen="./screens/screen-live-data.webp" data-app="#app-live-data" data-text="Add-on for Live Cockpit. Supplies the live data for its pages 2 and 3.">Live Data Reader</button>
               <button type="button" aria-pressed="false" data-screen="./screens/screen-system-info.webp" data-app="#app-system-info" data-text="Shows the CIC software, coding and Android Auto compatibility.">System Information</button>
               <button type="button" aria-pressed="false" data-screen="./screens/screen-service-mode.webp" data-app="#app-service-mode" data-text="Injector values on the CIC screen, with a log. Early version, still being tested.">Service Mode</button>
@@ -291,7 +291,7 @@
             </article>
             <article class="app-card app-open">
               <img class="app-cover" src="./apps/xdrive-switch/00-emulator.png" width="1280" height="480" alt="" loading="lazy" />
-              <h3><a href="#app-xdrive-switch">xDrive Switch</a></h3>
+              <h3><a href="#app-xdrive-switch">AWD Switch</a></h3>
               <p>Rear-wheel drive for snow play, drifting and sliding, from the CIC screen.</p>
               <p class="app-state">Beta 1.1 &middot; Paid add-on &middot; &euro;6 + tax</p>
             </article>
@@ -344,12 +344,12 @@
         </div>
       </section>
 
-      <!-- xDrive Switch -->
+      <!-- AWD Switch -->
       <section class="section" id="xdrive-switch">
         <div class="container">
           <div class="section-head">
-            <h2>xDrive Switch <span class="tag-chip">Beta</span></h2>
-            <p>Paid add-on: &euro;6 + tax, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.</p>
+            <h2>AWD Switch <span class="tag-chip">Beta</span></h2>
+            <p>Paid add-on for cars with xDrive: &euro;6 + tax, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.</p>
           </div>
           <!-- xdrive-text: written by tools/build-apps.mjs -->
               <div class="warning-box" role="note">
@@ -399,7 +399,7 @@
         <div class="awd-popup-copy">
           <h2 id="awdPopupTitle">Now you can switch AWD on and off</h2>
           <p>For snow play, drifting and sliding. Not for daily driving: DSC (stability control) and ABS may not work.</p>
-          <a class="btn btn-accent btn-auto" href="#xdrive-switch" data-close>See xDrive Switch</a>
+          <a class="btn btn-accent btn-auto" href="#xdrive-switch" data-close>See AWD Switch</a>
         </div>
       </dialog>
 
@@ -726,7 +726,7 @@
       <dialog class="app-dialog" id="app-xdrive-switch" aria-labelledby="app-xdrive-switch-name">
         <div class="app-dialog-head">
           <div>
-            <h2 id="app-xdrive-switch-name">xDrive Switch</h2>
+            <h2 id="app-xdrive-switch-name">AWD Switch</h2>
             <p>Beta 1.1</p>
           </div>
           <button type="button" class="btn btn-ghost btn-auto" data-close>Close</button>
@@ -754,7 +754,7 @@
               <h4>What it does</h4>
               <p>Switches your car from all-wheel drive to rear-wheel drive and back, from the CIC screen. It is meant for snow play, drifting and sliding. For normal driving, keep xDrive on. No laptop needed.</p>
               <h4>How to use it</h4>
-              <ol><li>Park on level ground with the engine running, in N or P, handbrake on.</li><li>Open xDrive and wait until it says &quot;Ready&quot;, about 30 seconds. Some models ask you to drive a few metres first.</li><li>Choose &quot;xDrive - OFF&quot;, then &quot;Yes&quot;. Choose &quot;xDrive - ON&quot; to go back.</li></ol>
+              <ol><li>Park on level ground with the engine running, in N or P, handbrake on.</li><li>Open the app and wait until it says &quot;Ready&quot;, about 30 seconds. Some models ask you to drive a few metres first.</li><li>Choose &quot;xDrive - OFF&quot;, then &quot;Yes&quot;. Choose &quot;xDrive - ON&quot; to go back.</li></ol>
               <p>xDrive comes back on by itself after you switch the ignition off.</p>
               <p>If a warning light stays on after you switch the ignition off and on, stop using the app and tell us in Issues in the CIC Hub app.</p>
               <p>If the USB stick is in, the app saves a log in its XDRIVE folder. If something does not work, send it to us with a photo of the screen: tbogdane.co@gmail.com.</p>
@@ -930,11 +930,11 @@
             <div class="pricing-row">
               <div>
                 <ul class="check-list">
-                  <li>All Beta and Alpha apps above, except the paid add-on xDrive Switch</li>
+                  <li>All Beta and Alpha apps above, except the paid add-on AWD Switch</li>
                   <li>New apps, updates and fixes during the year</li>
                   <li>Complete stock <strong>Uninstall Custom Apps</strong> USB tool</li>
                 </ul>
-                <p class="pack-note">Several cars, one account. You activate each license on the car you choose. The year of each car starts when you activate its license. xDrive Switch is separate: &euro;6 + tax for each car that has Custom Apps.</p>
+                <p class="pack-note">Several cars, one account. You activate each license on the car you choose. The year of each car starts when you activate its license. AWD Switch, for cars with xDrive, is separate: &euro;6 + tax for each car that has Custom Apps.</p>
               </div>
               <div class="pricing-buy">
                 <p class="year-line">Includes <strong>1 year of store access</strong>: all apps and updates. Installed apps keep working after that.</p>
@@ -988,7 +988,7 @@
             </details>
             <details class="faq-item" id="windows-app">
               <summary>I use CIC Hub for Windows. What changes for me?</summary>
-              <p>You keep lifetime store access, your license has no end date. Open <a class="legal-link" href="./app/">CIC Hub</a> in your browser and sign in with the same email and password: your car, your license and xDrive Switch, if you bought it, are already in My Garage. New licenses are bought only in the browser. CIC Hub for Windows still works for the car you have there, and its installer stays on the <a class="legal-link" href="https://github.com/TBogdanE/CIC-Hub-Ultimate/releases" target="_blank" rel="noopener">Releases</a> page.</p>
+              <p>You keep lifetime store access, your license has no end date. Open <a class="legal-link" href="./app/">CIC Hub</a> in your browser and sign in with the same email and password: your car, your license and AWD Switch, if you bought it, are already in My Garage. New licenses are bought only in the browser. CIC Hub for Windows still works for the car you have there, and its installer stays on the <a class="legal-link" href="https://github.com/TBogdanE/CIC-Hub-Ultimate/releases" target="_blank" rel="noopener">Releases</a> page.</p>
             </details>
             <details class="faq-item">
               <summary>I already have Custom Apps. How do I update?</summary>
@@ -1004,7 +1004,7 @@
             </details>
             <details class="faq-item">
               <summary>What happens after the year of store access?</summary>
-              <p>The apps on your car keep working, nothing stops and nothing is charged again. New apps and updates are closed for that car. You can still uninstall, or put back the apps you had. To open the store again, buy a new license for the car. xDrive Switch has no end date.</p>
+              <p>The apps on your car keep working, nothing stops and nothing is charged again. New apps and updates are closed for that car. You can still uninstall, or put back the apps you had. To open the store again, buy a new license for the car. AWD Switch has no end date.</p>
             </details>
             <details class="faq-item">
               <summary>How are payments, VAT, and refunds handled?</summary>
