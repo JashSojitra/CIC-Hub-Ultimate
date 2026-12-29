@@ -1,27 +1,25 @@
 'use strict';
 
 // The version the customer read is saved with every purchase
-window.CIC_LEGAL_VERSION = '2026-12-28-v3';
+window.CIC_LEGAL_VERSION = '2026-12-29-v3';
 
 window.CIC_LEGAL_DOCS = {
   terms: {
     label: 'Terms',
     title: 'Terms of Service',
     html: `
-      <p><strong>Version:</strong> 2026-12-28-v3 &middot; <strong>Developer:</strong> TBE Dev (<code>tbogdane.co@gmail.com</code>)</p>
+      <p><strong>Version:</strong> 2026-12-29-v3 &middot; <strong>Developer:</strong> TBE Dev (<code>tbogdane.co@gmail.com</code>)</p>
       <h4>1. Who We Are</h4>
       <p><strong>CIC Hub</strong> and <strong>Custom Apps</strong> are the independent project of one developer, TBE Dev, from Romania. The project has <strong>no connection with any car brand or manufacturer</strong>. Payments are handled by <strong>Polar.sh</strong> (Merchant of Record), the seller on your invoice. These Terms are about the software, the licenses and your account.</p>
       <h4>2. What a Custom Apps License Gives You</h4>
       <p>One license is for <strong>one car</strong>. It gives you:</p>
       <ul>
-        <li><strong>1 year of store access</strong> for that car: all Custom Apps in the store, new apps and updates.</li>
-        <li><strong>The right to keep using what you installed.</strong> The apps on your car keep working after the year. They do not stop and nothing is deleted.</li>
+        <li><strong>Lifetime store access</strong> for that car: all Custom Apps in the store, new apps and updates.</li>
+        <li><strong>The right to keep using what you installed.</strong> The apps on your car keep working. They do not stop and nothing is deleted.</li>
       </ul>
-      <p><strong>The year of a car starts on the day you activate its license</strong>, not on the day you pay. Licenses you have not used yet lose no time.</p>
-      <p><strong>Nothing renews by itself</strong> and you are not charged again. When the year of a car is over, its store tells you. New apps and updates are then closed for that car. You can still uninstall, and you can still download the apps this car had before, in the version of the last day. To open the store again, you use a new license for the car. Its new year starts on that day.</p>
-      <p>Licenses bought in the <strong>CIC Hub app for Windows</strong> have no end date. Nothing changes for them.</p>
+      <p><strong>You pay once.</strong> The license has no end date, nothing renews and you are not charged again. This is true for every license, bought here or in the <strong>CIC Hub app for Windows</strong>.</p>
       <h4>3. AWD Switch</h4>
-      <p>AWD Switch is a separate add-on for cars with xDrive. It is paid once per car, has no end date and works only on a car that has Custom Apps. Its updates come through the store, so they need store access. Its page shows the supported models and a warning. Read both before you buy.</p>
+      <p>AWD Switch is a separate add-on for cars with xDrive. It is paid once per car, has no end date and works only on a car that has Custom Apps. Its page shows the supported models and a warning. Read both before you buy.</p>
       <p><strong>AWD Switch</strong> is made for snow play, drifting and sliding, in a closed, safe area away from public roads. It is not for daily driving. With xDrive off, <strong>DSC (stability control) and ABS may not work</strong>, and the car can slide much more easily. ABS, DSC, brake and 4x4 warning lights can come on and a fault may be stored. If a warning light stays on after you switch the ignition off and on, stop using the app and write to us. You use it at your own risk, as far as the law allows.</p>
       <h4>4. One License, One VIN</h4>
       <p>You choose the car when you activate the license, by its 17-character VIN. <strong>After that the VIN cannot be changed and the license cannot be moved to another car.</strong> Compare the VIN with the car first. If the CIC in your car comes from another car, enter the VIN that is stored in the CIC.</p>
@@ -79,7 +77,7 @@ window.CIC_LEGAL_DOCS = {
       <h4>1. Data Controller &amp; Legal Basis (GDPR)</h4>
       <p><strong>Data Controller:</strong> TBE Dev, independent individual developer based in Romania (EU), contact: <code>tbogdane.co@gmail.com</code>. Legal basis: <strong>Article 6(1)(b) GDPR</strong> (performance of a contract — account creation and VIN-bound license delivery) and <strong>Article 6(1)(f) GDPR</strong> (legitimate interest — anti-fraud protection and security audit logs).</p>
       <h4>2. Data Collected</h4>
-      <p><strong>Full name</strong>, <strong>email address</strong> (login, password reset, support), and for each vehicle in your garage its <strong>model, year, engine and 17-character VIN</strong> (the VIN strictly to sign its <code>license.lic</code>), which apps each car downloaded (so that you can download them again after the year), consent timestamps, and basic license/order metadata (order ID, license ID, voucher usage).</p>
+      <p><strong>Full name</strong>, <strong>email address</strong> (login, password reset, support), and for each vehicle in your garage its <strong>model, year, engine and 17-character VIN</strong> (the VIN strictly to sign its <code>license.lic</code>), when each car downloaded its apps for the first and the last time, consent timestamps, and basic license/order metadata (order ID, license ID, voucher usage).</p>
       <p><strong>App Store likes:</strong> Likes in the App Store are optional. We store which apps you like with your account. Other license holders see only the number of likes, never your name, email or VIN. You can take a like back at any time.</p>
       <p><strong>Issues:</strong> An issue you send holds your car model, year, engine, your description and the Compatibility Check report, which can contain your VIN. Only you and the developer can read it. It is deleted together with your account, or earlier if you ask by email.</p>
       <h4>3. Payment Processing</h4>

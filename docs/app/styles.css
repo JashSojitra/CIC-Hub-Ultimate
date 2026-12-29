@@ -1302,7 +1302,7 @@ body.zip-mode .no-zip {
 }
 
 /* Told right beside the button that pays: the year (the law asks for it), or what xDrive off does to the car */
-:is(#licenseYear, #licenseXdriveWarning) {
+:is(#licenseForever, #licenseXdriveWarning) {
   padding: 14px 18px;
   border-radius: var(--r-control);
   background: var(--mist);
