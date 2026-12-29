@@ -39,7 +39,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 ## Pricing & Licensing
 
 - **Custom Apps License: €20 + tax** for one car. For several cars: 2 for €35, 5 for €85, 10 for €160, 15 for €230, + tax.
-- One payment, nothing renews by itself. Includes 1 year of store access for each car, from the day you activate its license: all apps and updates. Installed apps keep working after that.
+- One payment, nothing to renew. The license is lifetime for its car: all apps and updates.
 - **AWD Switch, for cars with xDrive: €6 + tax** for each car that has Custom Apps, no end date.
 - Payments, VAT/sales tax, and invoices are handled securely by **Polar.sh** (Merchant of Record).
 - One account holds several cars. A license stays on the 17-character VIN for which you activate it.
@@ -61,7 +61,7 @@ Custom apps & USB installer for classic **CIC** infotainment systems — crafted
 
 Already have Custom Apps? Open CIC Hub, make the Flash stick and the apps stick again. The update is included in your license.
 
-Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. You keep lifetime store access, your license has no end date. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
+Using CIC Hub for Windows? Sign in on the web with the same email and password, your car and license are already there. Your license stays valid, it has no end date. The Windows installer stays in [Releases](https://github.com/TBogdanE/CIC-Hub-Ultimate/releases).
 
 ---
 

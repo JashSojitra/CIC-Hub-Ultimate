@@ -990,7 +990,7 @@ figcaption a {
 }
 
 /* Right beside the button that leads to the payment */
-.year-line {
+.license-line {
   margin-bottom: 14px;
   padding: 16px 20px;
   background: var(--mist);
