@@ -33,7 +33,7 @@ const SITE_TEXT = {
 /** The order of the cards; an app that is not named here comes last. */
 const ORDER = [
   'live-cockpit', 'sport-displays', 'fault-codes', 'dpf-life', 'mini-view', 'perf-timer', 'ambient', 'live-data',
-  'system-info', 'bmw-error-snake', 'freedoom', 'xdrive-switch', 'mp4-player', 'fuel-log', 'driving-log', 'service-mode',
+  'system-info', 'bmw-error-snake', 'freedoom', 'xdrive-switch', 'mp4-player', 'fuel-log', 'driving-log', 'menu-look', 'service-mode',
 ];
 
 const root = path.resolve(import.meta.dirname, '..');

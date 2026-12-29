@@ -100,7 +100,10 @@
       <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-service-mode"><img src="docs/screens/screen-service-mode.webp" alt="Service Mode on the CIC screen" width="100%"></a><br>
       <b>Service Mode</b><br>Alpha. Injector values, with a log.
     </td>
-    <td width="50%"></td>
+    <td width="50%" valign="top">
+      <a href="https://tbogdane.github.io/CIC-Hub-Ultimate/#app-menu-look"><img src="docs/screens/screen-menu-look.webp" alt="Menu Look on the CIC screen" width="100%"></a><br>
+      <b>Menu Look</b><br>Alpha. Two new looks for the original menu. Needs Flash 3.0.7 or newer.
+    </td>
   </tr>
 </table>
 
