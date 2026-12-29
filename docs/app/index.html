@@ -434,7 +434,7 @@
 
               <div class="surface welcome-compat-card">
                 <div class="item-title">Free Compatibility Check (Informational)</div>
-                <div class="item-desc">Read-only USB test (zero Flash writes). It reads the codings of your CIC. <strong>REMOTE_HMI</strong> must be active. It cannot tell yet if your CIC software version works, so look at the last part of HMI Build in the report. If it starts with <strong>08</strong> and your CIC has no <strong>REMOTE_HMI</strong> in its coding, Custom Apps does not work. If it has <strong>REMOTE_HMI</strong>, set it to <strong>aktiv</strong> first: the apps may work, but this is not confirmed yet. If it starts with <strong>09</strong> (for example 0920E, 0947B), it may not work yet, so please wait before you buy.</div>
+                <div class="item-desc">Read-only USB test (zero Flash writes). At the top of its report you see whether Custom Apps should work on your CIC, and what has to be coded first. If the report says that it does not work yet or that it is not confirmed, please wait before you buy.</div>
                 <div class="compat-card-foot">
                   <button type="button" class="btn btn-ghost btn-full" id="btnWelcomeCompatCheck">Prepare Test USB</button>
                 </div>
@@ -792,7 +792,7 @@
                   <h2>Prerequisites: OBD Coding &amp; Free Compatibility Check</h2>
                 </div>
                 <p>In the <strong>HU_CIC</strong> module, <strong>REMOTE_HMI</strong> must be set to <strong>aktiv</strong> with your OBD coding tool. Many cars need it, or the apps will not show in the menu. Restart the CIC afterwards. Usually this one is enough. If the menu still does not show, set the other three that the Compatibility Check reads too, if your CIC has them: <strong>TERMINAL_UI</strong>, <strong>A4A</strong> and <strong>A4A_REMOTE_APPS</strong>.</p>
-                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. Before you buy, run the free <strong>Compatibility Check</strong> below: it shows if REMOTE_HMI is already coded. Then look at the last part of HMI Build in its report. If it starts with <strong>08</strong> and your CIC has no <strong>REMOTE_HMI</strong> in its coding, Custom Apps does not work. If it has <strong>REMOTE_HMI</strong>, set it to <strong>aktiv</strong> first: the apps may work, but this is not confirmed yet. If it starts with <strong>09</strong> (for example 0920E, 0947B), it may not work yet, even with the coding. We are working on it, so please wait before you buy.</p>
+                <p>Use a removable USB stick up to 32 GB formatted as <strong>FAT32 with MBR partition table</strong>. Before you buy, run the free <strong>Compatibility Check</strong> below: at the top of its report you see whether Custom Apps should work on your CIC, and whether REMOTE_HMI is already coded. If the report says that it does not work yet or that it is not confirmed, as on most CICs of 2008 and 2009, please wait before you buy.</p>
                 <div style="margin-top:6px;">
                   <button type="button" class="btn btn-ghost btn-sm" id="btnHelpCompatCheck">Run Free Compatibility Check (USB)</button>
                 </div>
