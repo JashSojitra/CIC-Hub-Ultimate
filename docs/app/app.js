@@ -1318,8 +1318,8 @@ async function executeBuildFlash(target) {
       targetDir: res.targetDir,
       deliveryMode: res.deliveryMode || '',
       summary: isZip
-        ? `Downloaded ${res.zipFilename} (${res.filesWritten} files including CAP/license.lic). Extract all files directly to the root of a clean FAT32 (MBR) USB stick, then plug into CIC glovebox port.`
-        : `Done (${res.filesWritten} files including CAP/license.lic). ${stickReady(target)} Plug USB into CIC glovebox port.`,
+        ? `Downloaded ${res.zipFilename} (${res.filesWritten} files including CAP/license.lic). Extract all files directly to the root of a clean FAT32 (MBR) USB stick, then plug into CIC glovebox port. Take the stick out as soon as the CIC restarts by itself.`
+        : `Done (${res.filesWritten} files including CAP/license.lic). ${stickReady(target)} Plug USB into CIC glovebox port. Take the stick out as soon as the CIC restarts by itself.`,
     });
   } catch (err) {
     const msg = cleanErr(err);

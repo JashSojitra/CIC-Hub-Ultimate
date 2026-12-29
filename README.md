@@ -115,7 +115,7 @@ All apps are in **Beta** or **Alpha**: some things can differ from car to car.
 
 1. **Sign in.** Open [CIC Hub](https://tbogdane.github.io/CIC-Hub-Ultimate/app/) in your browser. Your car and its license are in **My Garage**.
 2. **Check your CIC.** Run the free, read-only **Compatibility Check** from a USB stick. It shows if `REMOTE_HMI` is already coded.
-3. **Make the Flash stick.** Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself.
+3. **Make the Flash stick.** Plug it into the glovebox USB port with the engine running and wait until the CIC restarts by itself. Take the stick out as soon as it does.
 4. **Make the apps stick.** In the car choose **Custom Apps > Manage Apps > Install all**, then restart the CIC.
 
 Chrome, Edge and Brave on a computer write the stick directly, an empty FAT32 (MBR) one. Any other browser gives you a ZIP, ready to copy.
