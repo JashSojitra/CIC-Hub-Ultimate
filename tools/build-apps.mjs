@@ -8,21 +8,32 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Nobody can buy for the moment: no prices, and every app says it. false = the prices come back. */
+const CLOSED = true;
 const LICENSE_PRICE = '&euro;20 + tax';
-/** The newest installer; it is also in docs/index.html. A newer release is found by the page itself. */
-const SETUP = 'https://github.com/TBogdanE/CIC-Hub-Ultimate/releases/download/V1.1/CIC-Hub-1.1.0-x64-Setup.exe';
 const ADDON_PRICE = '&euro;6 + tax';
+const CLOSED_TEXT = 'New registrations are closed for the moment.';
 const CHANNELS = [
   ['stable', 'Stable', ''],
   ['beta', 'Beta', 'Usable, still being improved. What you see depends on your car.'],
   ['alpha', 'Alpha', 'Early versions. They may not work on your car.'],
 ];
-/** Apps that are not in the store yet: take the name out of this list to show the app again. */
-const NOT_YET = ['mp4-player'];
+/** Apps without a card: not in the store yet, or shown only to owners of the add-on. Take a name out to show the app. */
+const NOT_YET = ['mp4-player', 'xdrive-f-test'];
+/** Apps with a text and pictures of their own on the site. */
+const SITE_TEXT = {
+  'service-mode': {
+    description: 'Injector values on the CIC screen, with a log. Early version, still being tested.',
+    longDescription:
+      'Reads the correction values of each injector while the engine runs and can save them to a log every second. The log goes to an empty FAT32 USB stick.\nThe app also has pages for the fuel pump, the coolant pump, the cooling fan, the battery and the rear brakes. Their tests are not finished. Please wait for the next version before you use them.\nWhich values you see depends on the engine and the control units of your car.\nRestart the CIC after you install it.',
+    notes: '- First version\n- Still to do: finish and confirm the tests of the pumps, the fan, the battery and the brakes',
+    pictures: ['00-injectors.png'],
+  },
+};
 /** The order of the cards; an app that is not named here comes last. */
 const ORDER = [
   'live-cockpit', 'sport-displays', 'fault-codes', 'dpf-life', 'mini-view', 'perf-timer', 'ambient', 'live-data',
-  'system-info', 'bmw-error-snake', 'freedoom', 'xdrive-switch', 'mp4-player', 'fuel-log', 'driving-log',
+  'system-info', 'bmw-error-snake', 'freedoom', 'xdrive-switch', 'mp4-player', 'fuel-log', 'driving-log', 'service-mode',
 ];
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -61,9 +72,10 @@ function lines(text) {
 /** The front page has the warning, what the app does and the models; the rest is on the page of the app. */
 function short(text) {
   const parts = text.split('\n\n');
-  const kept = parts.filter((p, i) => !i || /^(What it does|Supported models)/.test(p));
-  if (kept.length !== 3) throw new Error('xdrive-switch: the parts for the front page are missing');
-  return kept.join('\n\n');
+  const what = parts.find((p) => p.startsWith('What it does'));
+  const models = parts.findIndex((p) => p.startsWith('Compatible models'));
+  if (!parts[0].startsWith('WARNING') || !what || models < 0) throw new Error('xdrive-switch: the parts for the front page are missing');
+  return [parts[0], what, ...parts.slice(models)].join('\n\n');
 }
 
 /** A text that starts with WARNING has that part, up to the first empty line, in a box. */
@@ -80,12 +92,13 @@ function description(text, wrap = (html) => html) {
 
 function readApp(id) {
   const dir = path.join(source, id);
-  const j = JSON.parse(fs.readFileSync(path.join(dir, 'app.json'), 'utf8'));
+  const own = SITE_TEXT[id] || {};
+  const j = { ...JSON.parse(fs.readFileSync(path.join(dir, 'app.json'), 'utf8')), ...own };
   if (j.kind !== 'hdd-app') return null;
   if (!CHANNELS.some(([c]) => c === (j.channel || 'stable'))) throw new Error(`${id}: unknown channel ${j.channel}`);
   const media = path.join(dir, 'media');
   const pictures = !fs.existsSync(media) ? [] : fs.readdirSync(media)
-    .filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort()
+    .filter((f) => /\.(png|jpe?g|webp)$/i.test(f) && (!own.pictures || own.pictures.includes(f))).sort()
     .map((f) => {
       const data = fs.readFileSync(path.join(media, f));
       const png = data.subarray(1, 4).toString() === 'PNG';
@@ -107,7 +120,7 @@ const card = (a) => `
                 : `<div class="app-cover app-cover-none" aria-hidden="true">${esc(a.name)}</div>`}
               <h3><a href="#app-${a.id}">${esc(a.name)}</a></h3>
               <p>${esc(a.description)}</p>
-              <div class="app-status-row"><span class="status-badge">${esc(state(a))}${a.addon ? ` &middot; Paid add-on &middot; ${ADDON_PRICE}` : ''}</span></div>
+              <p class="app-state">${esc(state(a))}${a.addon ? ` &middot; Paid add-on${CLOSED ? '' : ` &middot; ${ADDON_PRICE}`}` : ''}</p>
             </article>`;
 
 const dialog = (a) => `
@@ -137,9 +150,9 @@ const dialog = (a) => `
           </div>` : ''}
           <div class="app-buy">
             <p>${a.addon
-              ? `<strong>Paid add-on: ${ADDON_PRICE}</strong>, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.`
-              : `<strong>Included in the Custom Apps license: ${LICENSE_PRICE}</strong>, one-time, for one vehicle VIN. Bought inside the CIC Hub app.`}</p>
-            <a class="btn btn-accent btn-auto" data-download-exe="1" href="${SETUP}">Download CIC Hub</a>
+              ? CLOSED ? `<strong>Paid add-on</strong> for cars that have Custom Apps. ${CLOSED_TEXT}` : `<strong>Paid add-on: ${ADDON_PRICE}</strong>, one-time, for one vehicle VIN. You need a Custom Apps license first. Bought inside the CIC Hub app.`
+              : CLOSED ? `<strong>Included in the Custom Apps license.</strong> ${CLOSED_TEXT}` : `<strong>Included in the Custom Apps license: ${LICENSE_PRICE}</strong> for one car. Bought inside the CIC Hub app.`}</p>
+            <a class="btn btn-accent btn-auto" href="./app/">Open CIC Hub</a>
           </div>
         </div>
       </dialog>`;
@@ -149,17 +162,10 @@ const apps = fs.readdirSync(source).filter((d) => fs.existsSync(path.join(source
   .filter((d) => !NOT_YET.includes(d))
   .map(readApp).filter(Boolean).sort((a, b) => rank(a) - rank(b));
 
-const out = path.join(root, 'docs', 'apps');
-fs.rmSync(out, { recursive: true, force: true });
-for (const a of apps) {
-  for (const p of a.pictures) {
-    fs.mkdirSync(path.join(out, a.id), { recursive: true });
-    fs.writeFileSync(path.join(out, a.id, p.file), p.data);
-  }
-}
-
 const page = path.join(root, 'docs', 'index.html');
-let html = fs.readFileSync(page, 'utf8').replace(/\r\n/g, '\n');
+const old = fs.readFileSync(page, 'utf8');
+const eol = old.includes('\r\n') ? '\r\n' : '\n';
+let html = old.replace(/\r\n/g, '\n');
 const put = (name, text) => {
   const re = new RegExp(`(<!-- ${name}: written by tools/build-apps.mjs -->)[\\s\\S]*?(\\n *<!-- /${name} -->)`);
   if (!re.test(html)) throw new Error(`The marks of ${name} are missing in docs/index.html`);
@@ -174,10 +180,20 @@ put('app-cards', CHANNELS.map(([c, label, note]) => [apps.filter((a) => a.channe
 put('app-pages', apps.map(dialog).join(''));
 const xdrive = apps.find((a) => a.id === 'xdrive-switch');
 put('xdrive-text', !xdrive ? '' : `
-              ${description(short(xdrive.longDescription), (h) => `<div class="story-card app-text">
+              ${description(short(xdrive.longDescription), (h) => `<div class="xdrive-text app-text">
               ${h}
               <div class="story-actions"><a class="btn btn-accent btn-auto" href="#app-xdrive-switch">Pictures and how to switch</a></div>
               </div>`)}`);
-fs.writeFileSync(page, html.replace(/[ \t]+$/gm, '').replace(/\n/g, '\r\n'));
+
+// Written last: a mistake above changes nothing in docs/
+const out = path.join(root, 'docs', 'apps');
+fs.rmSync(out, { recursive: true, force: true });
+for (const a of apps) {
+  for (const p of a.pictures) {
+    fs.mkdirSync(path.join(out, a.id), { recursive: true });
+    fs.writeFileSync(path.join(out, a.id, p.file), p.data);
+  }
+}
+fs.writeFileSync(page, html.replace(/[ \t]+$/gm, '').replace(/\n/g, eol));
 
 for (const a of apps) console.log(`${a.name} [${state(a)}], ${a.pictures.length} picture(s)${a.notes ? ', what\'s new' : ''}`);

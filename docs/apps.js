@@ -30,6 +30,32 @@
     );
   });
 
+  /* The first screen: a list, and the app that has the frame is on the car screen */
+  const hero = document.getElementById('heroScreen');
+  const heroButtons = [...hero.querySelectorAll('.hero-menu button')];
+  const heroImg = hero.querySelector('img');
+  const heroText = hero.querySelector('figcaption span');
+  const heroLink = hero.querySelector('figcaption a');
+  heroButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const name = b.firstChild.textContent.trim(); // without the word Soon
+      heroImg.src = b.dataset.screen;
+      heroImg.alt = `${name} on the CIC screen`;
+      heroText.textContent = b.dataset.text;
+      heroLink.textContent = `See ${name}`;
+      heroLink.href = b.dataset.app;
+      heroButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    })
+  );
+  /* The other pictures come after the page, so a click shows them at once */
+  window.addEventListener('load', () => heroButtons.forEach((b) => (new Image().src = b.dataset.screen)));
+
+  /* The menu of a small window closes after a choice and on a click beside it */
+  const menu = document.getElementById('navMenu');
+  document.addEventListener('click', (e) => {
+    if (menu.open && !(menu.contains(e.target) && !e.target.closest('nav a'))) menu.open = false;
+  });
+
   const awd = document.getElementById('awd');
   awd.querySelectorAll('[data-set]').forEach((b) =>
     b.addEventListener('click', () => {
