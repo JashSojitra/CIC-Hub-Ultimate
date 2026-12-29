@@ -108,6 +108,11 @@ html:not(.registrations-closed) .auth-closed,
   display: none;
 }
 
+.auth-closed {
+  color: var(--err);
+  font-weight: 600;
+}
+
 /* The web app has My Garage, CIC Hub for Windows has one car per account */
 body:not(.is-web) .web-only,
 body.is-web .desktop-only,
